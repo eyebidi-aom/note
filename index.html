@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="memo-build" content="202612132025">
+<meta name="memo-build" content="202612132041">
 <title>ระบบบันทึกข้อความ · หน่วยไตเทียม</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,13 +25,14 @@
   --gold:#b8913a;--gold2:#dcbc66;--gold-l:#f1dc9e;--gold-d:#87631f;--gold3:#f8eed3;
   --ink:#22302a;--ink2:#4a5850;--muted:#837b63;--line:#e4d7b5;
   --red:#a8392b;--redbg:#fbe8e3;
-  --side:282px;--r:18px;
+  --side:282px;--rail:80px;--r:18px;
   --f:'Charm','Sarabun',Tahoma,sans-serif;
   --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23b8913a' stroke-width='1'%3E%3Cpath d='M32 8 56 32 32 56 8 32Z' stroke-opacity='.35'/%3E%3Cpath d='M32 32c-4-5-4-10 0-14 4 4 4 9 0 14zm0 0c4 5 4 10 0 14-4-4-4-9 0-14zm0 0c5-4 10-4 14 0-4 4-9 4-14 0zm0 0c-5 4-10 4-14 0 4-4 9-4 14 0z' stroke-opacity='.55'/%3E%3Ccircle cx='32' cy='32' r='2.2' stroke-opacity='.6'/%3E%3Ccircle cx='0' cy='0' r='3' stroke-opacity='.4'/%3E%3Ccircle cx='64' cy='0' r='3' stroke-opacity='.4'/%3E%3Ccircle cx='0' cy='64' r='3' stroke-opacity='.4'/%3E%3Ccircle cx='64' cy='64' r='3' stroke-opacity='.4'/%3E%3C/g%3E%3C/svg%3E");
   --kanok:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23b8913a' stroke-linecap='round'%3E%3Cpath d='M3 61V19C3 10 10 3 19 3h42' stroke-width='1.6'/%3E%3Cpath d='M9 61V22c0-7 6-13 13-13h39' stroke-width='.8' stroke-opacity='.7'/%3E%3Cpath d='M16 16c3-7 12-9 17-4-5-1-9 1-10 5 4-3 9-2 11 2-5-1-8 1-9 5 3-2 7-1 8 2-6 0-10-2-12-6' stroke-width='1.3'/%3E%3Cpath d='M16 16c-7 3-9 12-4 17-1-5 1-9 5-10-3 4-2 9 2 11-1-5 1-8 5-9-2 3-1 7 2 8 0-6-2-10-6-12' stroke-width='1.3'/%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%23b8913a'/%3E%3C/g%3E%3C/svg%3E");
 }
 *{box-sizing:border-box}
 html,body{margin:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{font-family:var(--f);font-size:19px;line-height:1.5;color:var(--ink);background:var(--cream);
   background-image:radial-gradient(circle at 10% -5%,#fff7dd 0,transparent 42%),radial-gradient(circle at 100% 35%,#eaf1e6 0,transparent 38%),var(--pat);
   background-size:auto,auto,64px 64px;background-attachment:fixed;min-height:100vh}
@@ -45,7 +45,7 @@ a{color:var(--green)}
 /* ---------- แถบเมนูด้านข้าง (สไลด์) ---------- */
 .side{position:fixed;inset:0 auto 0 0;width:var(--side);z-index:60;color:#f5ead0;display:flex;flex-direction:column;
   background:linear-gradient(175deg,#1d4a37 0%,#143628 55%,#0f2c20 100%);border-right:3px solid var(--gold);
-  box-shadow:6px 0 30px rgba(18,51,38,.22);transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+  box-shadow:6px 0 30px rgba(18,51,38,.22);overflow:hidden;transition:width .38s cubic-bezier(.2,.8,.2,1),transform .42s cubic-bezier(.2,.8,.2,1)}
 .side::before{content:'';position:absolute;inset:0;background:var(--pat);background-size:64px;opacity:.22;pointer-events:none}
 .side::after{content:'';position:absolute;top:0;bottom:0;right:7px;width:1px;background:linear-gradient(transparent,rgba(220,188,102,.55),transparent)}
 .brand{position:relative;padding:26px 22px 18px;text-align:center}
@@ -72,7 +72,7 @@ a{color:var(--green)}
 .scrim{position:fixed;inset:0;background:rgba(14,40,30,.38);backdrop-filter:blur(2px);z-index:55;opacity:0;pointer-events:none;transition:opacity .35s}
 
 /* ---------- แถบบน ---------- */
-.top{position:sticky;top:0;z-index:40;margin-left:var(--side);display:flex;align-items:center;gap:12px;padding:10px clamp(14px,3vw,30px);
+.top{position:sticky;top:0;z-index:40;margin-left:var(--rail);display:flex;align-items:center;gap:12px;padding:10px clamp(14px,3vw,30px);
   background:rgba(250,245,232,.86);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);transition:margin .42s cubic-bezier(.2,.8,.2,1)}
 .top::after{content:'';position:absolute;left:0;right:0;bottom:-3px;height:2px;background:linear-gradient(90deg,transparent,var(--gold2),transparent)}
 .top h2{margin:0;font-size:26px;font-weight:700;color:var(--green);line-height:1.2;flex:1;min-width:0}
@@ -80,14 +80,26 @@ a{color:var(--green)}
 .ibtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);background:var(--paper);color:var(--green);cursor:pointer;flex:none;transition:.25s}
 .ibtn:hover{border-color:var(--gold);background:var(--gold3)}
 .ibtn svg{width:22px;height:22px}
-.main{margin-left:var(--side);padding:22px clamp(12px,3vw,32px) 90px;transition:margin .42s cubic-bezier(.2,.8,.2,1)}
-body.side-off .side{transform:translateX(-105%)}
-body.side-off .top,body.side-off .main{margin-left:0}
+.main{margin-left:var(--rail);padding:22px clamp(12px,3vw,32px) 90px}
+body.nav-open .scrim{opacity:1;pointer-events:auto}
+.brand{cursor:pointer}
+/* จอใหญ่: เมนูพับเป็นแถบไอคอน กดปุ่มเมนูแล้วกางออกทับเนื้อหา เลือกเมนูแล้วพับเก็บเอง */
+@media (min-width:1024px){
+  body:not(.nav-open) .side{width:var(--rail)}
+  body:not(.nav-open) .side .t,body:not(.nav-open) .side .sec,body:not(.nav-open) .brand h1,body:not(.nav-open) .brand p,body:not(.nav-open) .brand .rule,body:not(.nav-open) .conn span{display:none}
+  body:not(.nav-open) .brand{padding:20px 6px 12px}
+  body:not(.nav-open) .brand .lotus{width:48px;height:38px}
+  body:not(.nav-open) .nav{padding:8px 12px;gap:10px}
+  body:not(.nav-open) .nav button{justify-content:center;padding:12px 0}
+  body:not(.nav-open) .nav button:hover{transform:none}
+  body:not(.nav-open) .nav button.on::before{left:-12px}
+  body:not(.nav-open) .side-foot{display:flex;justify-content:center;padding:16px 0}
+}
+/* จอเล็ก (มือถือ แท็บเล็ต): เมนูซ่อนไว้ กดปุ่มเมนูแล้วเลื่อนออกมา */
 @media (max-width:1023px){
-  .side{transform:translateX(-105%)}
+  .side{transform:translateX(-105%);width:min(var(--side),86vw)}
   body.nav-open .side{transform:none}
-  body.nav-open .scrim{opacity:1;pointer-events:auto}
-  .top,.main{margin-left:0!important}
+  .top,.main{margin-left:0}
 }
 
 /* ---------- ส่วนประกอบทั่วไป ---------- */
@@ -104,7 +116,7 @@ body.side-off .top,body.side-off .main{margin-left:0}
 .hint{font-size:16.5px;color:var(--muted);margin:4px 0 0;line-height:1.45}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px}
-@media (max-width:560px){.grid2{grid-template-columns:1fr}.grid3{grid-template-columns:.8fr 1.5fr 1fr;gap:8px}}
+@media (max-width:560px){.grid2{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1.5fr 1fr;gap:8px}}
 .fld{display:flex;flex-direction:column;gap:4px;min-width:0}
 .fld>span{font-size:17.5px;color:var(--ink2);font-weight:700}
 .fld>span em{font-style:normal;font-weight:400;color:var(--muted);font-size:16px}
@@ -152,6 +164,31 @@ textarea.inp{resize:vertical;min-height:84px}
 .pgcut{position:absolute;left:0;right:0;border-top:2px dashed #c0392b;pointer-events:none}
 .pgcut span{position:absolute;right:8mm;top:-26px;font:16px var(--f);background:#fff3f0;color:#c0392b;padding:0 8px;border-radius:8px}
 
+/* ---------- แถบปุ่มด้านล่าง (มือถือ/แท็บเล็ต) ---------- */
+.mbar{display:none}
+@media (max-width:1180px){
+  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(250,245,232,.96);backdrop-filter:blur(8px);border-top:2px solid var(--gold2);box-shadow:0 -6px 18px rgba(60,45,10,.1)}
+  .mbar .btn{flex:1;min-width:0;padding:9px 6px;font-size:17px;gap:5px}
+  .mbar .btn svg{width:18px;height:18px}
+  .main{padding-bottom:120px}
+  #toast{bottom:92px}
+}
+@media (max-width:640px){
+  body{font-size:18px}
+  .top{padding:8px 12px;gap:10px}
+  .top h2{font-size:21px}.top h2 small{font-size:14px}
+  .main{padding:14px 10px 120px}
+  .card{padding:14px 14px;border-radius:16px}
+  .card h3{font-size:21px}
+  .card.orn::before,.card.orn::after{width:36px;height:36px}
+  .card.orn h3{padding-left:24px}
+  .desk{padding:8px;border-radius:14px}
+  .utabs .utab{flex:1;justify-content:center;padding:8px 8px;font-size:18px}
+  .prev-bar .btn{display:none}
+  .hist-tools .inp{max-width:none}
+}
+
 /* ---------- บัตรสรุปยอด ---------- */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .stat{border-radius:14px;padding:10px 12px;background:linear-gradient(160deg,#fffaf0,#f7edd2);border:1px solid var(--line);text-align:center}
@@ -169,6 +206,8 @@ textarea.inp{resize:vertical;min-height:84px}
 
 /* ---------- AI ---------- */
 .ai-card{background:linear-gradient(165deg,#fffdf6 0%,#fbf3da 100%)}
+.chk{display:inline-flex;align-items:center;gap:9px;cursor:pointer;font-size:18.5px;color:var(--ink2)}
+.chk input{width:20px;height:20px;accent-color:var(--green)}
 .chips{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .chip{all:unset;cursor:pointer;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;font-size:18px;line-height:1.45;transition:.2s}
 .chip:hover{border-color:var(--gold);background:var(--gold3)}
@@ -178,7 +217,7 @@ textarea.inp{resize:vertical;min-height:84px}
 /* ---------- ประวัติ ---------- */
 .hist-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .hist-tools .inp{max-width:360px}
-.hlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.hlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:14px}
 .hcard{display:flex;flex-direction:column;gap:8px}
 .hcard .s{font-size:20px;font-weight:700;color:var(--ink);line-height:1.4}
 .hcard .m{font-size:16.5px;color:var(--muted)}
@@ -253,12 +292,12 @@ textarea.inp{resize:vertical;min-height:84px}
   </div>
   <nav class="nav" id="nav">
     <div class="sec">งานประจำเดือน</div>
-    <button data-v="bill" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>เบิกค่าฟอกเลือด ๕/๑ · ๕/๒</span></button>
+    <button data-v="bill" class="on" title="เบิกค่าฟอกเลือด ๕/๑ · ๕/๒"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span class="t">เบิกค่าฟอกเลือด ๕/๑ · ๕/๒</span></button>
     <div class="sec">ร่างบันทึกใหม่</div>
-    <button data-v="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c4-1 7-3 10-6l6-6-2-2-6 6c-3 3-5 6-6 10"/><path d="M14 8l2 2"/><path d="M19 15l.7 1.6 1.6.7-1.6.7L19 19.6l-.7-1.6-1.6-.7 1.6-.7zM6 3l.6 1.4L8 5l-1.4.6L6 7l-.6-1.4L4 5l1.4-.6z"/></svg><span>ร่างบันทึกด้วย AI</span></button>
+    <button data-v="ai" title="ร่างบันทึกด้วย AI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c4-1 7-3 10-6l6-6-2-2-6 6c-3 3-5 6-6 10"/><path d="M14 8l2 2"/><path d="M19 15l.7 1.6 1.6.7-1.6.7L19 19.6l-.7-1.6-1.6-.7 1.6-.7zM6 3l.6 1.4L8 5l-1.4.6L6 7l-.6-1.4L4 5l1.4-.6z"/></svg><span class="t">ร่างบันทึกด้วย AI</span></button>
     <div class="sec">คลังเอกสาร</div>
-    <button data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6l2 2h8v12H4z"/><path d="M8 12h8M8 15h5"/></svg><span>บันทึกที่เคยทำ</span></button>
-    <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>ตั้งค่า</span></button>
+    <button data-v="hist" title="บันทึกที่เคยทำ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6l2 2h8v12H4z"/><path d="M8 12h8M8 15h5"/></svg><span class="t">บันทึกที่เคยทำ</span></button>
+    <button data-v="set" title="ตั้งค่า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span class="t">ตั้งค่า</span></button>
   </nav>
   <div class="side-foot"><div class="conn" id="conn"><i></i><span>กำลังเชื่อมต่อชีต…</span></div></div>
 </aside>
@@ -283,7 +322,7 @@ textarea.inp{resize:vertical;min-height:84px}
         </div>
         <div class="divider">วันที่ในบันทึก</div>
         <div class="grid3">
-          <label class="fld"><span>วันที่ <em>(เว้นว่างได้)</em></span><input class="inp" id="bDay" inputmode="numeric" placeholder="เว้นว่าง"></label>
+          <label class="fld"><span>วันที่</span><input class="inp" id="bDay" inputmode="numeric" placeholder="เว้นได้"></label>
           <label class="fld"><span>เดือน</span><select class="inp" id="bDMonth"></select></label>
           <label class="fld"><span>ปี พ.ศ.</span><input class="inp" id="bDYear" inputmode="numeric"></label>
         </div>
@@ -301,21 +340,30 @@ textarea.inp{resize:vertical;min-height:84px}
         </div>
         <p class="hint" id="bAmtText"></p>
         <label class="fld" style="margin-top:10px"><span>ช่วงวันที่ในใบแจ้งหนี้ <em>(ระบบเติมให้ตามเดือน แก้ได้)</em></span><input class="inp" id="bRange"></label>
+        <label class="fld" style="margin-top:10px"><span>เลขที่หนังสือ <em>(เว้นว่างได้)</em></span><input class="inp" id="bSuffix" placeholder="ต่อท้าย สธ. ๐๔๑๕.๔/"></label>
+      </div>
+
+      <div class="card orn">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg><span>สัญญาจ้าง <span class="pill gold" id="cUnit">ไตเทียม ๕/๑</span></span></h3>
+        <p class="hint" style="margin:-4px 0 10px">สัญญาเปลี่ยนทุกปี แก้ที่นี่ได้เลย ระบบจำค่าล่าสุดไว้ใช้เดือนต่อไป</p>
+        <label class="chk"><input type="checkbox" id="cSame"><span>ใช้สัญญาเดียวกันทั้ง ๒ หน่วย</span></label>
         <div class="grid2" style="margin-top:10px">
-          <label class="fld"><span>เลขที่หนังสือ</span><input class="inp" id="bSuffix" placeholder="ต่อท้าย สธ. ๐๔๑๕.๔/"></label>
-          <label class="fld"><span>ผู้ลงนาม · ตำแหน่ง</span><input class="inp" id="bSignPos"></label>
+          <label class="fld"><span>สัญญาจ้างเลขที่</span><input class="inp y" id="cNo" placeholder="เช่น ๔/๒๕๗๐"></label>
+          <label class="fld"><span>ลงวันที่</span><input class="inp y" id="cDate" placeholder="เช่น ๑๖ ตุลาคม ๒๕๖๙"></label>
         </div>
-        <details style="margin-top:12px">
-          <summary class="muted" style="cursor:pointer">ข้อมูลสัญญาของหน่วยนี้ (แก้ครั้งเดียว ระบบจำไว้)</summary>
-          <div class="grid2" style="margin-top:10px">
-            <label class="fld"><span>สัญญาจ้างเลขที่</span><input class="inp" id="cNo"></label>
-            <label class="fld"><span>ลงวันที่</span><input class="inp" id="cDate"></label>
-            <label class="fld"><span>วงเงินตามสัญญา (บาท)</span><input class="inp" id="cValue" inputmode="decimal"></label>
-            <label class="fld"><span>สถานที่ในชื่อเรื่อง</span><input class="inp" id="cPlace"></label>
-          </div>
-          <label class="fld" style="margin-top:10px"><span>บริษัทผู้รับจ้าง (ใช้ร่วมกันทั้ง ๒ หน่วย)</span><input class="inp" id="cCompany"></label>
-          <label class="fld" style="margin-top:10px"><span>เรียน (ใช้ร่วมกันทั้ง ๒ หน่วย)</span><input class="inp" id="cTo" list="toList"></label>
-        </details>
+        <label class="fld" style="margin-top:10px"><span>เป็นเงินตามสัญญา <em>(บาท)</em></span><input class="inp y" id="cValue" inputmode="decimal" placeholder="เช่น ๘,๒๐๐,๐๐๐"></label>
+        <p class="hint" id="cValueText"></p>
+        <div class="grid2" style="margin-top:10px">
+          <label class="fld"><span>บริษัทผู้รับจ้าง</span><input class="inp" id="cCompany"></label>
+          <label class="fld"><span>สถานที่ในชื่อเรื่อง</span><input class="inp" id="cPlace"></label>
+        </div>
+        <label class="fld" style="margin-top:10px"><span>เรียน</span><input class="inp" id="cTo" list="toList"></label>
+      </div>
+
+      <div class="card orn">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 20c3 0 4-3 6-3s2 2 4 2 3-4 5-4M14 4l6 6-9 9H5v-6z"/></svg>ผู้ลงนาม</h3>
+        <label class="fld"><span>ชื่อ-สกุล <em>(ไม่ต้องใส่วงเล็บ)</em></span><input class="inp" id="bSignName"></label>
+        <label class="fld" style="margin-top:10px"><span>ตำแหน่ง <em>(ขึ้นบรรทัดใหม่ได้)</em></span><textarea class="inp" id="bSignPos" rows="2" style="min-height:62px"></textarea></label>
       </div>
 
       <div class="card">
@@ -340,6 +388,7 @@ textarea.inp{resize:vertical;min-height:84px}
       <div class="desk"><div class="fit" id="bFit"></div></div>
     </div>
   </div>
+  <div class="mbar"><button class="btn ghost" data-jump="#bFit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>ตัวอย่าง</button><button class="btn pri" data-click="#bSave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3"/></svg>บันทึก</button><button class="btn gold" data-click="#bPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>PDF</button><button class="btn gold" data-click="#bPdfAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>๒ หน่วย</button></div>
 </section>
 
 <!-- ================= หน้าร่างบันทึกด้วย AI ================= -->
@@ -365,7 +414,7 @@ textarea.inp{resize:vertical;min-height:84px}
       <div class="card orn">
         <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>ตรวจและแก้ไขบันทึก</h3>
         <div class="grid3">
-          <label class="fld"><span>วันที่</span><input class="inp" id="fDay" inputmode="numeric" placeholder="เว้นว่าง"></label>
+          <label class="fld"><span>วันที่</span><input class="inp" id="fDay" inputmode="numeric" placeholder="เว้นได้"></label>
           <label class="fld"><span>เดือน</span><select class="inp" id="fMonth"></select></label>
           <label class="fld"><span>ปี พ.ศ.</span><input class="inp" id="fYear" inputmode="numeric"></label>
         </div>
@@ -399,6 +448,7 @@ textarea.inp{resize:vertical;min-height:84px}
       <div class="desk"><div class="fit" id="fFit"></div></div>
     </div>
   </div>
+  <div class="mbar"><button class="btn ghost" data-jump="#fFit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>ตัวอย่าง</button><button class="btn pri" data-click="#fSave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3"/></svg>บันทึก</button><button class="btn gold" data-click="#fPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>สร้าง PDF</button></div>
 </section>
 
 <!-- ================= หน้าประวัติ ================= -->
@@ -526,7 +576,9 @@ const DEF = {
   bill: {
     to: 'ผู้อำนวยการสถาบันบำราศนราดูร ผ่านรองผู้อำนวยการสถาบันฝ่ายการพยาบาล',
     company: 'ฮีโมเอ็กซ์เปิร์ด จำกัด',
+    signName: '',
     signPos: 'พยาบาลวิชาชีพชำนาญการ',
+    sameContract: true,
     units: {
       '5/1': { place: 'ตึก ๕ ชั้น ๑', contractNo: '๔/๒๕๗๐', contractDate: '๑๖ ตุลาคม ๒๕๖๙', contractValue: '๘,๒๐๐,๐๐๐' },
       '5/2': { place: 'ตึก ๕ ชั้น ๒', contractNo: '๔/๒๕๗๐', contractDate: '๑๖ ตุลาคม ๒๕๖๙', contractValue: '๘,๒๐๐,๐๐๐' }
@@ -635,14 +687,17 @@ const KEEP = ['สถาบันบำราศนราดูร', 'รอง�
 const UNITS = 'บาท|ครั้ง|ราย|คน|เวร|ชั่วโมง|ชม\\.|นาที|วัน|เดือน|ปี|ฉบับ|แผ่น|เครื่อง|เตียง|หน่วย|ชุด|รายการ|เท่า|%';
 let keepRe = null;
 function buildKeepRe() {
-  const extra = [S.set.signName, S.set.bill.company].filter(Boolean).map(s => s.replace(/\s+/g, ' ').trim());
+  const extra = [S.set.signName, S.set.bill.signName, S.set.bill.company].filter(Boolean).map(s => s.replace(/\s+/g, ' ').trim());
   const words = [...new Set([...KEEP, ...extra])].sort((a, b) => b.length - a.length).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+'));
   // วันที่: กัน "วัน เดือน" ไว้ด้วยกัน (ให้ปีขึ้นบรรทัดใหม่ได้ บรรทัดบนจะไม่ถูกยืดมาก) · ถ้าไม่มีวัน กัน "เดือน ปี"
   const date = `[0-9๐-๙]{1,2}\\s+(?:${TM.join('|')})|(?:${TM.join('|')})\\s+(?:พ\\.ศ\\.\\s*)?[0-9๐-๙]{4}`;
   const num = `(?:พ\\.ศ\\.\\s*)?[0-9๐-๙][0-9๐-๙,./]*\\s*(?:${UNITS})`;
   const lead = `(?:ร้อยละ|จำนวน|ข้อ|หมวด|ครั้งที่|ลำดับที่|เลขที่)\\s+[0-9๐-๙][0-9๐-๙,./]*(?:\\s*(?:${UNITS}))?`;
   const be = `พ\\.ศ\\.\\s*[0-9๐-๙]{4}`;
-  keepRe = new RegExp(`(${date}|${lead}|${be}|${num}|${words.join('|')})`, 'g');
+  // "ประจำเดือนพฤศจิกายน ๒๕๖๙" และ "ตึก ๕ ชั้น ๑" ให้อยู่บรรทัดเดียวกันเสมอ
+  const permonth = `ประจำเดือน\\s*(?:${TM.join('|')})(?:\\s+(?:พ\\.ศ\\.\\s*)?[0-9๐-๙]{4})?`;
+  const bldg = `ตึก\\s*[0-9๐-๙]+\\s*ชั้น\\s*[0-9๐-๙]+`;
+  keepRe = new RegExp(`(${permonth}|${bldg}|${date}|${lead}|${be}|${num}|${words.join('|')})`, 'g');
 }
 // แปลงข้อความเป็น HTML: กันคำ/ตัวเลขไม่ให้ตัดคร่อมบรรทัด และคงช่องว่างคู่
 function prot(s) {
@@ -744,13 +799,14 @@ function billMemo(u) {
     type: 'bill', unit: u, id: `bill-${u}-${B.year}-${B.month}`,
     dept: S.set.dept, tel: S.set.tel, docNo: S.set.docNo, suffix: U.suffix || '',
     day: B.day, month: B.dmonth, year: B.dyear,
-    subject: `ขออนุมัติเบิกค่าบริการการฟอกเลือดด้วยเครื่องไตเทียม  ${K.place} ประจำเดือน ${TM[B.month - 1]} ${B.year}`,
+    subject: `ขออนุมัติเบิกค่าบริการการฟอกเลือดด้วยเครื่องไตเทียม  ${K.place} ประจำเดือน${TM[B.month - 1]} ${B.year}`,
     to: C.to,
     paras: `ตามที่สถาบันบำราศนราดูร ได้ทำสัญญาจ้างทำของเลขที่ ${K.contractNo} ลงวันที่ ${K.contractDate} จ้างเหมาบริการฟอกเลือดด้วยเครื่องไตเทียมกับบริษัท${company} เป็นเงิน ${K.contractValue} บาท (${bahtText(cv)}) โดยได้ดำเนินการฟอกเลือดด้วยเครื่องไตเทียมให้กับผู้ป่วยไตวายเรื้อรังระยะสุดท้ายไปแล้วนั้น
 
 ทางบริษัท${company} ผู้รับจ้างได้ส่งเอกสารใบแจ้งหนี้/ใบเสร็จรับเงิน/ใบวางบิลการรับบริการฟอกเลือดด้วยเครื่องไตเทียม ระหว่าง${range} เป็นจำนวนของการฟอกเลือด ${casesTxt} ครั้ง เป็นเงินทั้งสิ้น ${amtTxt} ทั้งนี้ หน่วยไตเทียม สถาบันบำราศนราดูร ได้ดำเนินการตรวจสอบรายการการฟอกเลือดด้วยเครื่องไตเทียมตามเอกสารใบแจ้งหนี้/ใบเสร็จรับเงิน/ใบวางบิล ที่แนบมาพร้อมนี้แล้ว ถูกต้องครบถ้วน จึงขอให้งานพัสดุโปรดพิจารณาดำเนินการเบิกจ่ายให้แก่ผู้รับจ้างต่อไป`,
-    closing: CLOSINGS[0], signName: S.set.signName, signPos: C.signPos,
-    bill: { month: B.month, year: B.year, cases: U.cases, amount: U.amount, range: U.range, rangeAuto: U.rangeAuto }
+    closing: CLOSINGS[0], signName: C.signName || S.set.signName, signPos: C.signPos,
+    bill: { month: B.month, year: B.year, cases: U.cases, amount: U.amount, range: U.range, rangeAuto: U.rangeAuto,
+      contract: { no: K.contractNo, date: K.contractDate, value: K.contractValue, place: K.place, company: C.company } }
   };
 }
 function initBill() {
@@ -768,14 +824,22 @@ function initBill() {
   on('#bRange', v => { cu().range = v; cu().rangeAuto = !v.trim(); });
   on('#bSuffix', v => { cu().suffix = v.trim(); });
   on('#bSignPos', v => { S.set.bill.signPos = v; saveSetLocal(); });
-  const onC = (id, k) => $(id).addEventListener('input', () => { S.set.bill.units[S.bill.unit][k] = $(id).value; saveSetLocal(); renderBill(); });
+  on('#bSignName', v => { S.set.bill.signName = v.replace(/[()]/g, ''); saveSetLocal(); keepRe = null; });
+  // ข้อมูลสัญญา: ถ้าเลือก "ใช้สัญญาเดียวกัน" แก้ครั้งเดียวได้ทั้ง ๒ หน่วย (สถานที่ในชื่อเรื่องแยกตามหน่วยเสมอ)
+  const setC = (k, v) => { const U = S.set.bill.units; if (S.set.bill.sameContract && k !== 'place') { U['5/1'][k] = v; U['5/2'][k] = v; } else U[S.bill.unit][k] = v; };
+  const onC = (id, k) => $(id).addEventListener('input', () => { setC(k, $(id).value); saveSetLocal(); renderBill(); });
   onC('#cNo', 'contractNo'); onC('#cDate', 'contractDate'); onC('#cValue', 'contractValue'); onC('#cPlace', 'place');
+  $('#cSame').addEventListener('change', () => {
+    S.set.bill.sameContract = $('#cSame').checked;
+    if (S.set.bill.sameContract) { const a = S.set.bill.units[S.bill.unit], o = S.set.bill.units[S.bill.unit === '5/1' ? '5/2' : '5/1']; ['contractNo', 'contractDate', 'contractValue'].forEach(k => o[k] = a[k]); }
+    saveSetLocal(); renderBill();
+  });
   $('#cCompany').addEventListener('input', () => { S.set.bill.company = $('#cCompany').value; saveSetLocal(); keepRe = null; renderBill(); });
   $('#cTo').addEventListener('input', () => { S.set.bill.to = $('#cTo').value; saveSetLocal(); renderBill(); });
   // จัดรูปตัวเลขเมื่อพิมพ์เสร็จ
   $('#bAmount').addEventListener('change', () => { const v = $('#bAmount').value; if (hasNum(v)) { cu().amount = thd(fmtMoney(numOf(v))); $('#bAmount').value = cu().amount; saveLocal(); renderBill(); } });
   $('#bCases').addEventListener('change', () => { const v = $('#bCases').value; if (hasNum(v)) { cu().cases = thd(Math.round(numOf(v)).toLocaleString('en-US')); $('#bCases').value = cu().cases; saveLocal(); renderBill(); } });
-  $('#cValue').addEventListener('change', () => { const v = $('#cValue').value; if (hasNum(v)) { S.set.bill.units[S.bill.unit].contractValue = thd(fmtMoney(numOf(v))); $('#cValue').value = S.set.bill.units[S.bill.unit].contractValue; saveSetLocal(); renderBill(); } });
+  $('#cValue').addEventListener('change', () => { const v = $('#cValue').value; if (hasNum(v)) { const f = thd(fmtMoney(numOf(v))); setC('contractValue', f); $('#cValue').value = f; saveSetLocal(); renderBill(); } });
   $('#bPdf').onclick = () => { const m = billMemo(S.bill.unit); printMemos([m], `บันทึกเบิกค่าฟอกเลือด ${S.bill.unit.replace('/', '-')} ${TM[S.bill.month - 1]} ${S.bill.year}`, true); };
   $('#bPdfAll').onclick = () => printMemos([billMemo('5/1'), billMemo('5/2')], `บันทึกเบิกค่าฟอกเลือด 5-1 และ 5-2 ${TM[S.bill.month - 1]} ${S.bill.year}`, true);
   $('#bSave').onclick = async () => { const ms = [billMemo('5/1'), billMemo('5/2')]; await saveMemos(ms); };
@@ -791,7 +855,8 @@ function fillBill() {
   const B = S.bill, U = cu(), K = S.set.bill.units[B.unit];
   $('#bMonth').value = B.month; $('#bYear').value = thd(B.year); $('#bDay').value = B.day; $('#bDMonth').value = B.dmonth; $('#bDYear').value = thd(B.dyear);
   $('#bCases').value = U.cases; $('#bAmount').value = U.amount; $('#bRange').value = U.rangeAuto ? '' : U.range; $('#bRange').placeholder = autoRange(B.month, B.year);
-  $('#bSuffix').value = U.suffix; $('#bSignPos').value = S.set.bill.signPos;
+  $('#bSuffix').value = U.suffix; $('#bSignPos').value = S.set.bill.signPos; $('#bSignName').value = S.set.bill.signName || S.set.signName;
+  $('#cSame').checked = !!S.set.bill.sameContract; $('#cUnit').textContent = S.set.bill.sameContract ? 'ใช้ทั้ง ๒ หน่วย' : 'ไตเทียม ' + unitTH(B.unit);
   $('#cNo').value = K.contractNo; $('#cDate').value = K.contractDate; $('#cValue').value = K.contractValue; $('#cPlace').value = K.place;
   $('#cCompany').value = S.set.bill.company; $('#cTo').value = S.set.bill.to;
   $$('#bTabs .utab').forEach(b => b.classList.toggle('on', b.dataset.u === B.unit));
@@ -801,6 +866,8 @@ function renderBill() {
   $('#bRange').placeholder = autoRange(B.month, B.year);
   const a = numOf(cu().amount);
   $('#bAmtText').textContent = hasNum(cu().amount) ? '(' + bahtText(a) + ')' : '';
+  const cv = S.set.bill.units[B.unit].contractValue; $('#cValueText').textContent = hasNum(cv) ? '(' + bahtText(numOf(cv)) + ')' : '';
+  $('#cUnit').textContent = S.set.bill.sameContract ? 'ใช้ทั้ง ๒ หน่วย' : 'ไตเทียม ' + unitTH(B.unit);
   const s1 = numOf(B.u['5/1'].amount), s2 = numOf(B.u['5/2'].amount);
   const c1 = numOf(B.u['5/1'].cases), c2 = numOf(B.u['5/2'].cases);
   $('#sum51').textContent = thd(fmtMoney(s1)); $('#sum52').textContent = thd(fmtMoney(s2)); $('#sumAll').textContent = thd(fmtMoney(s1 + s2));
@@ -1012,7 +1079,10 @@ function go(v) {
 function renderAll() { renderBill(); renderFree(); renderHist(); }
 function initNav() {
   $$('#nav button').forEach(b => b.onclick = () => go(b.dataset.v));
-  $('#menuBtn').onclick = () => { if (innerWidth < 1024) document.body.classList.toggle('nav-open'); else document.body.classList.toggle('side-off'); setTimeout(refit, 450); };
+  $('#menuBtn').onclick = () => document.body.classList.toggle('nav-open');
+  $('.brand').onclick = () => document.body.classList.toggle('nav-open');
+  $$('.mbar [data-click]').forEach(b => b.onclick = () => $(b.dataset.click).click());
+  $$('.mbar [data-jump]').forEach(b => b.onclick = () => { const t = $(b.dataset.jump).closest('.prev'); window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' }); });
   $('#scrim').onclick = () => document.body.classList.remove('nav-open');
   addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('nav-open'); });
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(refit, 120); });
