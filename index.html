@@ -1,1 +1,1029 @@
 
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="memo-build" content="202612132025">
+<title>ระบบบันทึกข้อความ · หน่วยไตเทียม</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Charm:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ================= ฟอนต์กระดาษบันทึกข้อความ (มาตรฐานราชการ) ================= */
+@font-face{font-family:'MemoTH';font-weight:400;src:local('TH SarabunPSK'),local('THSarabunPSK'),local('TH Sarabun PSK'),local('TH Sarabun New'),local('THSarabunNew')}
+@font-face{font-family:'MemoTH';font-weight:700;src:local('TH SarabunPSK Bold'),local('THSarabunPSK-Bold'),local('TH Sarabun PSK Bold'),local('TH Sarabun New Bold'),local('THSarabunNew-Bold'),local('THSarabunNew Bold')}
+/* สำรอง: Sarabun (TH Sarabun New ฉบับเว็บ) ย่อขนาดให้ใกล้ TH SarabunPSK ใช้เมื่อเครื่องไม่มีฟอนต์ราชการ เช่น มือถือ */
+@font-face{font-family:'MemoFB';font-weight:400;size-adjust:66.2%;src:url(https://cdn.jsdelivr.net/fontsource/fonts/sarabun@5.3.0/thai-400-normal.woff2) format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:'MemoFB';font-weight:400;size-adjust:66.2%;src:url(https://cdn.jsdelivr.net/fontsource/fonts/sarabun@5.3.0/latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'MemoFB';font-weight:700;size-adjust:66.2%;src:url(https://cdn.jsdelivr.net/fontsource/fonts/sarabun@5.3.0/thai-700-normal.woff2) format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:'MemoFB';font-weight:700;size-adjust:66.2%;src:url(https://cdn.jsdelivr.net/fontsource/fonts/sarabun@5.3.0/latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+
+/* ================= โทนสี ครีม · เขียวเข้ม · ทอง ================= */
+:root{
+  --cream:#faf5e8;--cream2:#f2e8cf;--paper:#fffdf7;
+  --green:#1f4d3a;--green-d:#123326;--green2:#2b6149;--green3:#e3eee6;
+  --gold:#b8913a;--gold2:#dcbc66;--gold-l:#f1dc9e;--gold-d:#87631f;--gold3:#f8eed3;
+  --ink:#22302a;--ink2:#4a5850;--muted:#837b63;--line:#e4d7b5;
+  --red:#a8392b;--redbg:#fbe8e3;
+  --side:282px;--r:18px;
+  --f:'Charm','Sarabun',Tahoma,sans-serif;
+  --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23b8913a' stroke-width='1'%3E%3Cpath d='M32 8 56 32 32 56 8 32Z' stroke-opacity='.35'/%3E%3Cpath d='M32 32c-4-5-4-10 0-14 4 4 4 9 0 14zm0 0c4 5 4 10 0 14-4-4-4-9 0-14zm0 0c5-4 10-4 14 0-4 4-9 4-14 0zm0 0c-5 4-10 4-14 0 4-4 9-4 14 0z' stroke-opacity='.55'/%3E%3Ccircle cx='32' cy='32' r='2.2' stroke-opacity='.6'/%3E%3Ccircle cx='0' cy='0' r='3' stroke-opacity='.4'/%3E%3Ccircle cx='64' cy='0' r='3' stroke-opacity='.4'/%3E%3Ccircle cx='0' cy='64' r='3' stroke-opacity='.4'/%3E%3Ccircle cx='64' cy='64' r='3' stroke-opacity='.4'/%3E%3C/g%3E%3C/svg%3E");
+  --kanok:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23b8913a' stroke-linecap='round'%3E%3Cpath d='M3 61V19C3 10 10 3 19 3h42' stroke-width='1.6'/%3E%3Cpath d='M9 61V22c0-7 6-13 13-13h39' stroke-width='.8' stroke-opacity='.7'/%3E%3Cpath d='M16 16c3-7 12-9 17-4-5-1-9 1-10 5 4-3 9-2 11 2-5-1-8 1-9 5 3-2 7-1 8 2-6 0-10-2-12-6' stroke-width='1.3'/%3E%3Cpath d='M16 16c-7 3-9 12-4 17-1-5 1-9 5-10-3 4-2 9 2 11-1-5 1-8 5-9-2 3-1 7 2 8 0-6-2-10-6-12' stroke-width='1.3'/%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%23b8913a'/%3E%3C/g%3E%3C/svg%3E");
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--f);font-size:19px;line-height:1.5;color:var(--ink);background:var(--cream);
+  background-image:radial-gradient(circle at 10% -5%,#fff7dd 0,transparent 42%),radial-gradient(circle at 100% 35%,#eaf1e6 0,transparent 38%),var(--pat);
+  background-size:auto,auto,64px 64px;background-attachment:fixed;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--green)}
+.nw{white-space:nowrap}
+.muted{color:var(--muted)}
+.hide{display:none!important}
+
+/* ---------- แถบเมนูด้านข้าง (สไลด์) ---------- */
+.side{position:fixed;inset:0 auto 0 0;width:var(--side);z-index:60;color:#f5ead0;display:flex;flex-direction:column;
+  background:linear-gradient(175deg,#1d4a37 0%,#143628 55%,#0f2c20 100%);border-right:3px solid var(--gold);
+  box-shadow:6px 0 30px rgba(18,51,38,.22);transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+.side::before{content:'';position:absolute;inset:0;background:var(--pat);background-size:64px;opacity:.22;pointer-events:none}
+.side::after{content:'';position:absolute;top:0;bottom:0;right:7px;width:1px;background:linear-gradient(transparent,rgba(220,188,102,.55),transparent)}
+.brand{position:relative;padding:26px 22px 18px;text-align:center}
+.brand .lotus{width:58px;height:46px;margin:0 auto 4px;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
+.brand h1{margin:0;font-weight:700;font-size:34px;line-height:1.15;color:var(--gold-l);text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.brand p{margin:2px 0 0;font-size:18px;color:#d9cfae}
+.brand .rule{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:12px}
+.brand .rule i{height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--gold2))}
+.brand .rule i:last-child{transform:scaleX(-1)}
+.brand .rule b{width:9px;height:9px;transform:rotate(45deg);border:1.5px solid var(--gold2)}
+.nav{position:relative;flex:1;padding:6px 14px;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:13px;padding:12px 15px;border-radius:14px;font-size:20px;color:#efe5c8;position:relative;transition:background .25s,color .25s,transform .25s}
+.nav button svg{width:26px;height:26px;flex:none;color:var(--gold2)}
+.nav button:hover{background:rgba(220,188,102,.1);transform:translateX(3px)}
+.nav button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.nav button.on{background:linear-gradient(90deg,rgba(220,188,102,.25),rgba(220,188,102,.06));color:#fff6dc;box-shadow:inset 0 0 0 1px rgba(220,188,102,.45)}
+.nav button.on::before{content:'';position:absolute;left:-14px;top:10px;bottom:10px;width:5px;border-radius:0 5px 5px 0;background:var(--gold2)}
+.nav .sec{font-size:16px;color:#bfb38f;padding:12px 14px 2px;letter-spacing:.02em}
+.side-foot{position:relative;padding:14px 18px 18px;border-top:1px solid rgba(220,188,102,.25);font-size:16px}
+.conn{display:flex;align-items:center;gap:9px;color:#d9cfae}
+.conn i{width:10px;height:10px;border-radius:50%;background:#9b9478;box-shadow:0 0 0 3px rgba(155,148,120,.25)}
+.conn.ok i{background:#6fd39b;box-shadow:0 0 0 3px rgba(111,211,155,.25)}
+.conn.bad i{background:#f08a6c;box-shadow:0 0 0 3px rgba(240,138,108,.25)}
+.scrim{position:fixed;inset:0;background:rgba(14,40,30,.38);backdrop-filter:blur(2px);z-index:55;opacity:0;pointer-events:none;transition:opacity .35s}
+
+/* ---------- แถบบน ---------- */
+.top{position:sticky;top:0;z-index:40;margin-left:var(--side);display:flex;align-items:center;gap:12px;padding:10px clamp(14px,3vw,30px);
+  background:rgba(250,245,232,.86);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);transition:margin .42s cubic-bezier(.2,.8,.2,1)}
+.top::after{content:'';position:absolute;left:0;right:0;bottom:-3px;height:2px;background:linear-gradient(90deg,transparent,var(--gold2),transparent)}
+.top h2{margin:0;font-size:26px;font-weight:700;color:var(--green);line-height:1.2;flex:1;min-width:0}
+.top h2 small{display:block;font-size:16px;font-weight:400;color:var(--muted)}
+.ibtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);background:var(--paper);color:var(--green);cursor:pointer;flex:none;transition:.25s}
+.ibtn:hover{border-color:var(--gold);background:var(--gold3)}
+.ibtn svg{width:22px;height:22px}
+.main{margin-left:var(--side);padding:22px clamp(12px,3vw,32px) 90px;transition:margin .42s cubic-bezier(.2,.8,.2,1)}
+body.side-off .side{transform:translateX(-105%)}
+body.side-off .top,body.side-off .main{margin-left:0}
+@media (max-width:1023px){
+  .side{transform:translateX(-105%)}
+  body.nav-open .side{transform:none}
+  body.nav-open .scrim{opacity:1;pointer-events:auto}
+  .top,.main{margin-left:0!important}
+}
+
+/* ---------- ส่วนประกอบทั่วไป ---------- */
+.view{display:none;animation:rise .5s cubic-bezier(.2,.8,.2,1)}
+.view.on{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:0 2px 14px rgba(110,84,20,.06)}
+.card.orn::before,.card.orn::after{content:'';position:absolute;width:46px;height:46px;background:var(--kanok) no-repeat center/contain;pointer-events:none;opacity:.9}
+.card.orn::before{top:5px;left:5px}
+.card.orn::after{bottom:5px;right:5px;transform:rotate(180deg)}
+.card h3{margin:0 0 12px;font-size:23px;font-weight:700;color:var(--green);display:flex;align-items:center;gap:9px;line-height:1.3}
+.card h3 svg{width:24px;height:24px;color:var(--gold-d);flex:none}
+.card.orn h3{padding-left:30px}
+.hint{font-size:16.5px;color:var(--muted);margin:4px 0 0;line-height:1.45}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px}
+@media (max-width:560px){.grid2{grid-template-columns:1fr}.grid3{grid-template-columns:.8fr 1.5fr 1fr;gap:8px}}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld>span{font-size:17.5px;color:var(--ink2);font-weight:700}
+.fld>span em{font-style:normal;font-weight:400;color:var(--muted);font-size:16px}
+.inp{width:100%;border:1.5px solid #dccfa9;border-radius:12px;padding:8px 12px;background:#fff;outline:none;transition:.2s;font-size:19px;line-height:1.5}
+textarea.inp{resize:vertical;min-height:84px}
+.inp:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,145,58,.18)}
+.inp.y{background:#fffbea;border-color:#e6cf8a}
+.btn{border:none;border-radius:13px;padding:9px 17px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;font-size:19px;font-weight:700;transition:transform .15s,filter .2s,background .2s}
+.btn svg{width:20px;height:20px;flex:none}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:linear-gradient(180deg,#2b6149,#1f4d3a);color:#fff8e4;box-shadow:0 2px 0 #123326}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.gold{background:linear-gradient(180deg,#e6c46c,#b8913a);color:#2c2008;box-shadow:0 2px 0 #87631f}
+.btn.gold:hover{filter:brightness(1.06)}
+.btn.ghost{background:#fff;border:1.5px solid #dccfa9;color:var(--green)}
+.btn.ghost:hover{border-color:var(--gold);background:var(--gold3)}
+.btn.red{background:#fff;border:1.5px solid #e7b6aa;color:var(--red)}
+.btn.sm{padding:5px 12px;font-size:17px;border-radius:11px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row .sp{flex:1}
+.divider{display:flex;align-items:center;gap:10px;margin:16px 0 12px;color:var(--gold-d);font-weight:700;font-size:18px}
+.divider::before,.divider::after{content:'';height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--gold2),transparent)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:14px;padding:3px;background:#fff;gap:3px;flex-wrap:wrap}
+.seg button{all:unset;cursor:pointer;padding:6px 16px;border-radius:11px;font-size:19px;color:var(--ink2);transition:.2s;text-align:center}
+.seg button.on{background:linear-gradient(180deg,#2b6149,#1f4d3a);color:#fff6dc;box-shadow:0 1px 0 #123326}
+.seg button:focus-visible{outline:2px solid var(--gold)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 11px;font-size:16px;background:var(--green3);color:var(--green);white-space:nowrap}
+.pill.gold{background:var(--gold3);color:var(--gold-d)}
+.pill.red{background:var(--redbg);color:var(--red)}
+.err{color:var(--red);background:var(--redbg);border:1px solid #efc3b8;border-radius:12px;padding:8px 12px;font-size:17px;margin-top:10px;white-space:pre-wrap}
+
+/* ---------- พื้นที่ทำงาน: ฟอร์มซ้าย กระดาษขวา ---------- */
+.work{display:grid;grid-template-columns:minmax(330px,470px) minmax(0,1fr);gap:20px;align-items:start}
+.work>*{min-width:0}
+.work .col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.prev{position:sticky;top:84px}
+@media (max-width:1180px){.work{grid-template-columns:1fr}.prev{position:static}}
+.prev-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.prev-bar .t{font-weight:700;color:var(--green);font-size:21px;flex:1;display:flex;align-items:center;gap:8px}
+.desk{background:linear-gradient(180deg,#efe6cc,#e7dcbd);border-radius:var(--r);padding:16px;border:1px solid var(--line);box-shadow:inset 0 2px 10px rgba(110,84,20,.08)}
+.fit{overflow:hidden;position:relative}
+.sheet{width:210mm;min-height:297mm;background:#fff;padding:15mm 20mm 20mm 30mm;box-shadow:0 6px 24px rgba(60,45,10,.18);transform-origin:0 0;position:relative}
+.sheet+.sheet{margin-top:14px}
+.pgcut{position:absolute;left:0;right:0;border-top:2px dashed #c0392b;pointer-events:none}
+.pgcut span{position:absolute;right:8mm;top:-26px;font:16px var(--f);background:#fff3f0;color:#c0392b;padding:0 8px;border-radius:8px}
+
+/* ---------- บัตรสรุปยอด ---------- */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{border-radius:14px;padding:10px 12px;background:linear-gradient(160deg,#fffaf0,#f7edd2);border:1px solid var(--line);text-align:center}
+.stat b{display:block;font-size:24px;color:var(--green);line-height:1.2}
+.stat span{font-size:16px;color:var(--muted)}
+.stat.all{background:linear-gradient(160deg,#245a44,#173d2d);border-color:#123326}
+.stat.all b{color:var(--gold-l)}.stat.all span{color:#d7ccab}
+@media (max-width:560px){.stats{gap:6px}.stat{padding:8px 4px}.stat b{font-size:17px}.stat span{font-size:14px}}
+.utabs{display:flex;gap:8px;flex-wrap:wrap}
+.utab{all:unset;cursor:pointer;padding:9px 18px;border-radius:14px 14px 4px 4px;border:1.5px solid var(--line);background:#fffaf0;font-size:20px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:8px}
+.utab b{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:50%;background:var(--cream2);color:var(--green);font-size:16px;padding:0 4px}
+.utab.on{background:linear-gradient(180deg,#2b6149,#1f4d3a);color:#fff6dc;border-color:#1f4d3a}
+.utab.on b{background:var(--gold2);color:#1f3b2e}
+.utab:focus-visible{outline:2px solid var(--gold)}
+
+/* ---------- AI ---------- */
+.ai-card{background:linear-gradient(165deg,#fffdf6 0%,#fbf3da 100%)}
+.chips{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.chip{all:unset;cursor:pointer;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;font-size:18px;line-height:1.45;transition:.2s}
+.chip:hover{border-color:var(--gold);background:var(--gold3)}
+.miss{margin:10px 0 0;padding:10px 14px 10px 34px;border-radius:12px;background:#fff8e6;border:1px dashed #e0c477;font-size:17.5px}
+.miss li{margin:2px 0}
+
+/* ---------- ประวัติ ---------- */
+.hist-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.hist-tools .inp{max-width:360px}
+.hlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.hcard{display:flex;flex-direction:column;gap:8px}
+.hcard .s{font-size:20px;font-weight:700;color:var(--ink);line-height:1.4}
+.hcard .m{font-size:16.5px;color:var(--muted)}
+.hcard .row{margin-top:auto}
+.empty{text-align:center;padding:40px 10px;color:var(--muted)}
+.empty svg{width:70px;height:70px;color:var(--gold2);display:block;margin:0 auto 6px}
+
+/* ---------- การแจ้งเตือน / รอ AI ---------- */
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);opacity:0;z-index:90;background:#173d2d;color:#fff6dc;border:1px solid var(--gold2);border-radius:14px;padding:10px 18px;font-size:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:.35s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+#toast.bad{background:#7d2a1e}
+.wait{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(250,245,232,.72);backdrop-filter:blur(3px)}
+.wait .box{text-align:center;color:var(--green);font-size:22px;font-weight:700}
+.wait .box small{display:block;font-weight:400;font-size:17px;color:var(--muted)}
+.flower{width:86px;height:86px;margin:0 auto 10px;animation:spin 3.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.flower,.view{animation:none}}
+
+/* ================= กระดาษบันทึกข้อความ (ตามไฟล์ต้นแบบ ธ.ค. ๒๕๖๙) ================= */
+.memo{position:relative;width:160mm;font-family:'MemoTH','MemoFB','TH SarabunPSK',serif;font-size:16pt;line-height:18.1pt;color:#000;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;font-kerning:normal}
+.memo *{margin:0;padding:0}
+.memo .garuda{position:absolute;left:0;top:0;width:2.06cm;height:1.85cm;object-fit:fill}
+.memo .m-title{font-size:29pt;font-weight:700;line-height:32pt;text-align:center;padding-top:22.6pt}
+.memo .hrow{position:relative;display:flex;height:22.6pt;line-height:22.6pt;margin-top:10.6pt;white-space:nowrap}
+.memo .hrow+.hrow{margin-top:0}
+.memo .lbl{font-size:20pt;font-weight:700;line-height:22.6pt;flex:none}
+.memo .rest{position:relative;flex:1;min-width:0;white-space:pre;overflow:visible}
+.memo .rest::before,.memo .tab::before{content:'\200b';font-size:20pt;line-height:22.6pt}
+.memo .dots{position:absolute;left:0;right:0;top:17.9pt;height:.5pt;background:linear-gradient(90deg,#000 0 1.5pt,transparent 1.5pt 3pt) 0 0/3pt .5pt repeat-x}
+.memo .tab{position:absolute;top:0;white-space:pre;line-height:22.6pt}
+.memo .half{display:flex;position:relative;min-width:0}
+.memo .subj{padding-left:1.3cm;text-indent:-1.3cm;line-height:18.1pt}
+.memo .subj .lbl{display:inline-block;width:1.3cm;text-indent:0}
+.memo .subj .sv{background:linear-gradient(90deg,#000 0 1.5pt,transparent 1.5pt 3pt) 0 14.2pt/3pt .5pt repeat-x;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.memo .to{margin-top:10pt;padding-left:1.3cm;text-indent:-1.3cm}
+.memo .to .l{display:inline-block;width:1.3cm;text-indent:0}
+.memo .bd p{text-align:justify;text-justify:inter-character}
+.memo .bd .mp{text-indent:2.5cm}
+.memo .bd .mi{padding-left:3.12cm;text-indent:-.62cm}
+.memo .bd .mc{text-indent:2.5cm}
+.memo .bd .mclose{text-indent:2.5cm;text-align:left}
+.memo .msign{margin-top:54.3pt;padding-left:3cm;text-align:center}
+.memo .bd .msign p{text-align:center;text-indent:0}
+.memo .keep{break-inside:avoid;page-break-inside:avoid}
+
+/* ================= การพิมพ์ / บันทึก PDF ================= */
+#printRoot{display:none}
+@media print{
+  html,body{background:#fff!important;background-image:none!important}
+  body>*:not(#printRoot){display:none!important}
+  #printRoot{display:block}
+  .pdoc+.pdoc{break-before:page}
+  .pdoc.one{page:one}
+}
+</style>
+<style id="pageCss">
+@page{size:A4;margin:20.7mm 20mm 20mm 30mm;@top-center{content:"- " counter(page,thai) " -";font-family:'MemoTH','MemoFB',serif;font-size:16pt;line-height:18.1pt;vertical-align:top;padding-top:10mm}}
+@page :first{margin-top:15mm;@top-center{content:none}}
+@page one{margin-top:15mm;@top-center{content:none}}
+</style>
+</head>
+<body>
+
+<!-- ================= เมนูด้านข้าง ================= -->
+<aside class="side" id="side" aria-label="เมนูหลัก">
+  <div class="brand">
+    <svg class="lotus" viewBox="0 0 80 60" aria-hidden="true"><g fill="none" stroke="#f1dc9e" stroke-width="1.6" stroke-linejoin="round"><path d="M40 6c8 9 9 22 0 34-9-12-8-25 0-34z" fill="rgba(241,220,158,.18)"/><path d="M40 40c-6-11-16-17-28-17 1 12 12 19 28 17z" fill="rgba(241,220,158,.12)"/><path d="M40 40c6-11 16-17 28-17-1 12-12 19-28 17z" fill="rgba(241,220,158,.12)"/><path d="M40 40C30 34 17 33 6 38c8 8 22 8 34 2zM40 40c10-6 23-7 34-2-8 8-22 8-34 2z"/><path d="M14 50h52M22 55h36" stroke-linecap="round"/></g></svg>
+    <h1>บันทึกข้อความ</h1>
+    <p>หน่วยไตเทียม</p>
+    <div class="rule"><i></i><b></b><i></i></div>
+  </div>
+  <nav class="nav" id="nav">
+    <div class="sec">งานประจำเดือน</div>
+    <button data-v="bill" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>เบิกค่าฟอกเลือด ๕/๑ · ๕/๒</span></button>
+    <div class="sec">ร่างบันทึกใหม่</div>
+    <button data-v="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c4-1 7-3 10-6l6-6-2-2-6 6c-3 3-5 6-6 10"/><path d="M14 8l2 2"/><path d="M19 15l.7 1.6 1.6.7-1.6.7L19 19.6l-.7-1.6-1.6-.7 1.6-.7zM6 3l.6 1.4L8 5l-1.4.6L6 7l-.6-1.4L4 5l1.4-.6z"/></svg><span>ร่างบันทึกด้วย AI</span></button>
+    <div class="sec">คลังเอกสาร</div>
+    <button data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6l2 2h8v12H4z"/><path d="M8 12h8M8 15h5"/></svg><span>บันทึกที่เคยทำ</span></button>
+    <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>ตั้งค่า</span></button>
+  </nav>
+  <div class="side-foot"><div class="conn" id="conn"><i></i><span>กำลังเชื่อมต่อชีต…</span></div></div>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<!-- ================= แถบบน ================= -->
+<header class="top">
+  <button class="ibtn" id="menuBtn" aria-label="เปิด/ปิดเมนู" title="เปิด/ปิดเมนู"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+  <h2 id="pageTitle">เบิกค่าฟอกเลือด ๕/๑ · ๕/๒<small>บันทึกข้อความถึงงานพัสดุ ประจำเดือน</small></h2>
+</header>
+
+<main class="main">
+<!-- ================= หน้าเบิกค่าฟอกเลือด ================= -->
+<section class="view on" id="v-bill">
+  <div class="work">
+    <div class="col">
+      <div class="card orn">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>เดือนที่เบิก และวันที่หนังสือ</h3>
+        <div class="grid2">
+          <label class="fld"><span>ประจำเดือน</span><select class="inp y" id="bMonth"></select></label>
+          <label class="fld"><span>ปี พ.ศ.</span><input class="inp y" id="bYear" inputmode="numeric"></label>
+        </div>
+        <div class="divider">วันที่ในบันทึก</div>
+        <div class="grid3">
+          <label class="fld"><span>วันที่ <em>(เว้นว่างได้)</em></span><input class="inp" id="bDay" inputmode="numeric" placeholder="เว้นว่าง"></label>
+          <label class="fld"><span>เดือน</span><select class="inp" id="bDMonth"></select></label>
+          <label class="fld"><span>ปี พ.ศ.</span><input class="inp" id="bDYear" inputmode="numeric"></label>
+        </div>
+      </div>
+
+      <div class="card orn">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6M9 10h.01M15 10h.01"/></svg>ยอดเบิกแต่ละหน่วย</h3>
+        <div class="utabs" id="bTabs" role="tablist">
+          <button class="utab on" data-u="5/1" role="tab">ไตเทียม ๕/๑ <b id="bTab51">–</b></button>
+          <button class="utab" data-u="5/2" role="tab">ไตเทียม ๕/๒ <b id="bTab52">–</b></button>
+        </div>
+        <div style="margin-top:14px" class="grid2">
+          <label class="fld"><span>จำนวนการฟอกเลือด <em>(ครั้ง)</em></span><input class="inp y" id="bCases" inputmode="numeric" placeholder="เช่น ๓๗๘"></label>
+          <label class="fld"><span>เป็นเงินทั้งสิ้น <em>(บาท)</em></span><input class="inp y" id="bAmount" inputmode="decimal" placeholder="เช่น ๙๗๓,๗๐๐"></label>
+        </div>
+        <p class="hint" id="bAmtText"></p>
+        <label class="fld" style="margin-top:10px"><span>ช่วงวันที่ในใบแจ้งหนี้ <em>(ระบบเติมให้ตามเดือน แก้ได้)</em></span><input class="inp" id="bRange"></label>
+        <div class="grid2" style="margin-top:10px">
+          <label class="fld"><span>เลขที่หนังสือ</span><input class="inp" id="bSuffix" placeholder="ต่อท้าย สธ. ๐๔๑๕.๔/"></label>
+          <label class="fld"><span>ผู้ลงนาม · ตำแหน่ง</span><input class="inp" id="bSignPos"></label>
+        </div>
+        <details style="margin-top:12px">
+          <summary class="muted" style="cursor:pointer">ข้อมูลสัญญาของหน่วยนี้ (แก้ครั้งเดียว ระบบจำไว้)</summary>
+          <div class="grid2" style="margin-top:10px">
+            <label class="fld"><span>สัญญาจ้างเลขที่</span><input class="inp" id="cNo"></label>
+            <label class="fld"><span>ลงวันที่</span><input class="inp" id="cDate"></label>
+            <label class="fld"><span>วงเงินตามสัญญา (บาท)</span><input class="inp" id="cValue" inputmode="decimal"></label>
+            <label class="fld"><span>สถานที่ในชื่อเรื่อง</span><input class="inp" id="cPlace"></label>
+          </div>
+          <label class="fld" style="margin-top:10px"><span>บริษัทผู้รับจ้าง (ใช้ร่วมกันทั้ง ๒ หน่วย)</span><input class="inp" id="cCompany"></label>
+          <label class="fld" style="margin-top:10px"><span>เรียน (ใช้ร่วมกันทั้ง ๒ หน่วย)</span><input class="inp" id="cTo" list="toList"></label>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="stats">
+          <div class="stat"><b id="sum51">–</b><span>ไตเทียม ๕/๑</span></div>
+          <div class="stat"><b id="sum52">–</b><span>ไตเทียม ๕/๒</span></div>
+          <div class="stat all"><b id="sumAll">–</b><span>รวม ๒ หน่วย</span></div>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn pri" id="bSave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg>บันทึกลงชีต (๒ หน่วย)</button>
+          <button class="btn ghost" id="bToFree" title="คัดลอกบันทึกหน่วยนี้ไปแก้ถ้อยคำเองในหน้าร่างบันทึก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>ปรับถ้อยคำเอง</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="prev">
+      <div class="prev-bar">
+        <div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg><span id="bPrevT">ตัวอย่าง ๕/๑</span></div>
+        <button class="btn gold" id="bPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>PDF หน่วยนี้</button>
+        <button class="btn pri" id="bPdfAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h10v5H7zM5 8h14v9H5zM8 14h8v7H8z"/></svg>PDF ทั้ง ๒ หน่วย</button>
+      </div>
+      <div class="desk"><div class="fit" id="bFit"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= หน้าร่างบันทึกด้วย AI ================= -->
+<section class="view" id="v-ai">
+  <div class="work">
+    <div class="col">
+      <div class="card orn ai-card">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>ให้ AI ช่วยร่าง</h3>
+        <label class="fld"><span>วัตถุประสงค์</span><select class="inp" id="aPurpose"></select></label>
+        <label class="fld" style="margin-top:10px"><span>เล่าเรื่องที่ต้องการเขียน <em>(ใส่ตัวเลข วันที่ ชื่อ ที่ต้องการให้ปรากฏในบันทึก)</em></span>
+          <textarea class="inp" id="aBrief" rows="6" placeholder="เช่น ขออนุมัติส่งพยาบาล ๒ คน ไปอบรมการพยาบาลผู้ป่วยไตเทียม ที่สมาคมโรคไตฯ วันที่ ๑๕–๑๗ มกราคม ๒๕๗๐ ค่าลงทะเบียนคนละ ๓,๕๐๐ บาท เบิกจากเงินบำรุง"></textarea></label>
+        <label class="fld" style="margin-top:10px"><span>เอกสารแนบ <em>(ถ้ามี)</em></span><input class="inp" id="aAttach" placeholder="เช่น กำหนดการอบรม"></label>
+        <div class="fld" style="margin-top:10px"><span>ความยาว</span><div class="seg" id="aLen"><button data-l="สั้น">สั้น</button><button data-l="ปานกลาง" class="on">ปานกลาง</button><button data-l="ละเอียด">ละเอียด</button></div></div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn gold" id="aDraft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/></svg>ให้ AI ร่างทั้งฉบับ</button>
+          <span class="sp"></span>
+          <button class="btn ghost sm" id="aNew" title="ล้างหน้ากระดาษ เริ่มฉบับใหม่">เริ่มฉบับใหม่</button>
+        </div>
+        <div id="aErr"></div>
+        <ul class="miss hide" id="aMiss"></ul>
+      </div>
+
+      <div class="card orn">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>ตรวจและแก้ไขบันทึก</h3>
+        <div class="grid3">
+          <label class="fld"><span>วันที่</span><input class="inp" id="fDay" inputmode="numeric" placeholder="เว้นว่าง"></label>
+          <label class="fld"><span>เดือน</span><select class="inp" id="fMonth"></select></label>
+          <label class="fld"><span>ปี พ.ศ.</span><input class="inp" id="fYear" inputmode="numeric"></label>
+        </div>
+        <label class="fld" style="margin-top:10px"><span>เลขที่หนังสือ <em>(เว้นว่างได้)</em></span><input class="inp" id="fSuffix" placeholder="ต่อท้าย สธ. ๐๔๑๕.๔/"></label>
+        <label class="fld" style="margin-top:10px"><span>เรื่อง</span><textarea class="inp" id="fSubject" rows="2"></textarea></label>
+        <div class="row" style="margin-top:6px"><button class="btn ghost sm" id="aSubj">✨ ขอชื่อเรื่อง ๓ แบบ</button></div>
+        <div class="chips" id="aSubjList"></div>
+        <label class="fld" style="margin-top:10px"><span>เรียน</span><input class="inp" id="fTo" list="toList"></label>
+        <label class="fld" style="margin-top:10px"><span>เนื้อความ <em>· เว้นบรรทัดว่าง = ขึ้นย่อหน้าใหม่ · ข้อย่อยพิมพ์ ๑) นำหน้า</em></span><textarea class="inp" id="fParas" rows="12"></textarea></label>
+        <div class="row" style="margin-top:6px">
+          <button class="btn ghost sm" id="aPolish">✨ เกลาภาษาให้เป็นทางการ</button>
+          <button class="btn ghost sm hide" id="aUndo">↶ ย้อนกลับ</button>
+        </div>
+        <label class="fld" style="margin-top:10px"><span>คำลงท้าย</span><select class="inp" id="fClosing"></select></label>
+        <div class="grid2" style="margin-top:10px">
+          <label class="fld"><span>ชื่อผู้ลงนาม</span><input class="inp" id="fSignName"></label>
+          <label class="fld"><span>ตำแหน่ง <em>(ขึ้นบรรทัดใหม่ได้)</em></span><textarea class="inp" id="fSignPos" rows="2" style="min-height:58px"></textarea></label>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn pri" id="fSave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg>บันทึกลงชีต</button>
+          <span class="pill gold hide" id="fState"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="prev">
+      <div class="prev-bar">
+        <div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg>ตัวอย่างบันทึกข้อความ</div>
+        <button class="btn gold" id="fPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>สร้าง PDF</button>
+      </div>
+      <div class="desk"><div class="fit" id="fFit"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= หน้าประวัติ ================= -->
+<section class="view" id="v-hist">
+  <div class="hist-tools">
+    <input class="inp" id="hQ" placeholder="ค้นหาเรื่อง เลขที่ หรือเดือน">
+    <div class="seg" id="hType"><button data-t="" class="on">ทั้งหมด</button><button data-t="bill">เบิกค่าฟอกเลือด</button><button data-t="free">บันทึกทั่วไป</button></div>
+    <span class="sp"></span>
+    <button class="btn ghost sm" id="hReload">โหลดจากชีตใหม่</button>
+  </div>
+  <div class="hlist" id="hList"></div>
+</section>
+
+<!-- ================= หน้าตั้งค่า ================= -->
+<section class="view" id="v-set">
+  <div class="work" style="grid-template-columns:minmax(0,640px)">
+    <div class="col">
+      <div class="card orn">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 21V8l8-5 8 5v13"/></svg>ข้อมูลหัวบันทึก</h3>
+        <label class="fld"><span>ส่วนราชการ</span><input class="inp" id="sDept"></label>
+        <div class="grid2" style="margin-top:10px">
+          <label class="fld"><span>โทร.</span><input class="inp" id="sTel"></label>
+          <label class="fld"><span>ที่ (รหัสหนังสือ)</span><input class="inp" id="sDocNo"></label>
+        </div>
+        <label class="fld" style="margin-top:10px"><span>เรียน (ค่าตั้งต้นของบันทึกทั่วไป)</span><input class="inp" id="sTo" list="toList"></label>
+        <div class="grid2" style="margin-top:10px">
+          <label class="fld"><span>ชื่อผู้ลงนาม</span><input class="inp" id="sSignName"></label>
+          <label class="fld"><span>ตำแหน่ง (บันทึกทั่วไป)</span><input class="inp" id="sSignPos"></label>
+        </div>
+        <div class="divider">รูปแบบหน้ากระดาษ</div>
+        <div class="grid2">
+          <label class="fld"><span>ระยะห่างก่อนย่อหน้า <em>(พอยต์)</em></span><input class="inp" id="sGap" inputmode="decimal"></label>
+          <div class="fld"><span>ตัวเลข</span><div class="seg" id="sDigits"><button data-d="1">เลขไทย</button><button data-d="0">เลขอารบิก</button></div></div>
+        </div>
+        <p class="hint">กระดาษ A4 ขอบซ้าย ๓ ซม. ขวา ๒ ซม. ฟอนต์ TH SarabunPSK ๑๖ พอยต์ ระยะบรรทัด ๑ เท่า ย่อหน้า ๒.๕ ซม. ตามไฟล์ต้นแบบของหน่วยงาน</p>
+        <div class="row" style="margin-top:14px">
+          <button class="btn pri" id="sSave">บันทึกการตั้งค่า</button>
+          <button class="btn ghost" id="sReset">คืนค่าตั้งต้น</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>การเชื่อมต่อ</h3>
+        <p class="hint" style="word-break:break-all">Apps Script: <span id="sUrl"></span></p>
+        <p class="hint" id="sConnInfo"></p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<datalist id="toList">
+  <option value="ผู้อำนวยการสถาบันบำราศนราดูร ผ่านรองผู้อำนวยการสถาบันฝ่ายการพยาบาล">
+  <option value="ผู้อำนวยการสถาบันบำราศนราดูร ผ่านหัวหน้างานพัสดุ">
+  <option value="ผู้อำนวยการสถาบันบำราศนราดูร">
+  <option value="รองผู้อำนวยการสถาบันฝ่ายการพยาบาล">
+  <option value="หัวหน้างานพัสดุ">
+</datalist>
+
+<div id="printRoot"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* ====================================================================
+   ระบบบันทึกข้อความ · หน่วยไตเทียม
+   - หน้าเว็บนี้เชื่อมกับ Apps Script ด้านล่าง (ชีตเก็บบันทึกและการตั้งค่า + Gemini ช่วยร่าง)
+   ==================================================================== */
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxg4tlm2gtWkFyiod3ZoUyPcsgWETEbNoUneZScRP6LFKgkz-x_MFfYV4FX7L1IkfwPfA/exec';
+const GARUDA = 'data:image/png;base64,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';
+
+/* ---------- ตัวช่วยทั่วไป ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const THD = '๐๑๒๓๔๕๖๗๘๙';
+const thd = s => String(s == null ? '' : s).replace(/[0-9]/g, d => THD[d]);
+const ard = s => String(s == null ? '' : s).replace(/[๐-๙]/g, d => THD.indexOf(d));
+const numOf = s => { const v = parseFloat(ard(s).replace(/[^\d.\-]/g, '')); return isFinite(v) ? v : 0; };
+const hasNum = s => /[0-9๐-๙]/.test(String(s || ''));
+const fmtMoney = v => { v = Math.round(v * 100) / 100; return Number.isInteger(v) ? v.toLocaleString('en-US') : v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+const TM = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+const TMS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const now = new Date();
+const beNow = now.getFullYear() + 543;
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
+const lsJ = (k, d) => { try { const v = JSON.parse(lsGet(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
+const clone = o => JSON.parse(JSON.stringify(o));
+const uid = () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+/* อ่านจำนวนเงินเป็นตัวอักษร เช่น ๙๗๓,๗๐๐ → เก้าแสนเจ็ดหมื่นสามพันเจ็ดร้อยบาทถ้วน */
+function bahtText(n) {
+  n = Math.round(Number(n) * 100) / 100;
+  if (!isFinite(n) || n < 0) return '';
+  const D = ['', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'], P = ['', 'สิบ', 'ร้อย', 'พัน', 'หมื่น', 'แสน'];
+  const group = (x, higher) => {
+    const s = String(x), L = s.length; let r = '';
+    for (let i = 0; i < L; i++) {
+      const d = +s[i], pos = L - 1 - i; if (!d) continue;
+      if (pos === 1) r += d === 1 ? 'สิบ' : d === 2 ? 'ยี่สิบ' : D[d] + 'สิบ';
+      else if (pos === 0) r += (d === 1 && (L > 1 || higher)) ? 'เอ็ด' : D[d];
+      else r += D[d] + P[pos];
+    }
+    return r;
+  };
+  const read = x => {
+    if (x >= 1e6) { const hi = read(Math.floor(x / 1e6)) + 'ล้าน', lo = x % 1e6; return lo ? hi + group(lo, true) : hi; }
+    return group(x, false);
+  };
+  const b = Math.floor(n), st = Math.round((n - b) * 100);
+  if (!b && !st) return 'ศูนย์บาทถ้วน';
+  return (b ? read(b) + 'บาท' : '') + (st ? read(st) + 'สตางค์' : 'ถ้วน');
+}
+
+/* ---------- การตั้งค่าตั้งต้น ---------- */
+const DEF = {
+  dept: 'หน่วยงานไตเทียม  กลุ่มการพยาบาล',
+  tel: '๐๒-๕๙๐๓๖๒๘',
+  docNo: 'สธ. ๐๔๑๕.๔/',
+  to: 'ผู้อำนวยการสถาบันบำราศนราดูร ผ่านรองผู้อำนวยการสถาบันฝ่ายการพยาบาล',
+  signName: 'นางสาวอ้อมอารีย์  พุทธาวันดี',
+  signPos: 'หัวหน้าหน่วยไตเทียม',
+  paraGap: 9,
+  thaiDigits: true,
+  bill: {
+    to: 'ผู้อำนวยการสถาบันบำราศนราดูร ผ่านรองผู้อำนวยการสถาบันฝ่ายการพยาบาล',
+    company: 'ฮีโมเอ็กซ์เปิร์ด จำกัด',
+    signPos: 'พยาบาลวิชาชีพชำนาญการ',
+    units: {
+      '5/1': { place: 'ตึก ๕ ชั้น ๑', contractNo: '๔/๒๕๗๐', contractDate: '๑๖ ตุลาคม ๒๕๖๙', contractValue: '๘,๒๐๐,๐๐๐' },
+      '5/2': { place: 'ตึก ๕ ชั้น ๒', contractNo: '๔/๒๕๗๐', contractDate: '๑๖ ตุลาคม ๒๕๖๙', contractValue: '๘,๒๐๐,๐๐๐' }
+    }
+  }
+};
+const CLOSINGS = [
+  'จึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ  จะเป็นพระคุณยิ่ง',
+  'จึงเรียนมาเพื่อโปรดพิจารณา',
+  'จึงเรียนมาเพื่อโปรดทราบ',
+  'จึงเรียนมาเพื่อโปรดทราบและพิจารณา',
+  'จึงเรียนมาเพื่อโปรดพิจารณาสั่งการ',
+  'จึงเรียนมาเพื่อโปรดพิจารณาลงนาม',
+  'จึงเรียนมาเพื่อโปรดพิจารณาให้ความอนุเคราะห์  จะเป็นพระคุณยิ่ง',
+  'จึงเรียนมาเพื่อโปรดให้ความร่วมมือต่อไปด้วย  จักขอบคุณยิ่ง',
+  'จึงแจ้งมาเพื่อทราบและถือปฏิบัติ'
+];
+const PURPOSES = [
+  ['ขออนุมัติ', 0], ['รายงานผลการดำเนินงาน', 2], ['แจ้งเพื่อทราบ', 2], ['เสนอเพื่อพิจารณาสั่งการ', 4],
+  ['ขอให้ผู้บริหารลงนาม', 5], ['ขอความอนุเคราะห์', 6], ['ขอความร่วมมือ', 7], ['แจ้งเวียนถือปฏิบัติ', 8], ['อื่น ๆ (ให้ AI เลือกคำลงท้าย)', -1]
+];
+
+/* ---------- สถานะของระบบ ---------- */
+const S = {
+  view: 'bill',
+  online: false,
+  set: mergeSet(lsJ('memo.set', {})),
+  memos: lsJ('memo.memos', []),
+  bill: lsJ('memo.bill', null),
+  free: lsJ('memo.free', null),
+  ai: lsJ('memo.ai', { purpose: 0, brief: '', attach: '', len: 'ปานกลาง' }),
+  undo: null,
+  hType: '', hQ: ''
+};
+function mergeSet(x) {
+  const d = clone(DEF), s = Object.assign(d, x || {});
+  s.bill = Object.assign(clone(DEF.bill), (x && x.bill) || {});
+  s.bill.units = Object.assign(clone(DEF.bill.units), ((x && x.bill) || {}).units || {});
+  for (const u of ['5/1', '5/2']) s.bill.units[u] = Object.assign(clone(DEF.bill.units[u]), s.bill.units[u] || {});
+  return s;
+}
+function defaultBill() {
+  const pm = now.getMonth() === 0 ? 12 : now.getMonth(), py = now.getMonth() === 0 ? beNow - 1 : beNow;
+  return { unit: '5/1', month: pm, year: py, day: '', dmonth: now.getMonth() + 1, dyear: beNow,
+    u: { '5/1': { cases: '', amount: '', range: '', rangeAuto: true, suffix: '' }, '5/2': { cases: '', amount: '', range: '', rangeAuto: true, suffix: '' } } };
+}
+function defaultFree() {
+  return { id: '', day: '', month: now.getMonth() + 1, year: beNow, suffix: '', subject: '', to: S.set.to, paras: '', closing: CLOSINGS[0], signName: S.set.signName, signPos: S.set.signPos };
+}
+if (!S.bill) S.bill = defaultBill();
+if (!S.free) S.free = defaultFree();
+const saveLocal = () => { lsSet('memo.bill', JSON.stringify(S.bill)); lsSet('memo.free', JSON.stringify(S.free)); lsSet('memo.ai', JSON.stringify(S.ai)); };
+
+/* ---------- เชื่อมต่อ Apps Script ---------- */
+async function api(action, data = {}) {
+  if (window.google && google.script && google.script.run) {   // เมื่อเปิดหน้าเว็บจาก Apps Script โดยตรง
+    return new Promise((res, rej) => google.script.run
+      .withSuccessHandler(t => { try { const j = JSON.parse(t); j.error ? rej(new Error(j.error)) : res(j); } catch (e) { rej(new Error('เซิร์ฟเวอร์ตอบกลับไม่ถูกต้อง')); } })
+      .withFailureHandler(e => rej(e instanceof Error ? e : new Error(String(e))))
+      .api(JSON.stringify({ action, data })));
+  }
+  const res = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, data }) });
+  const text = await res.text(); let j;
+  try { j = JSON.parse(text); }
+  catch (e) { throw new Error('เซิร์ฟเวอร์ไม่ได้ตอบเป็น JSON: ' + text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300)); }
+  if (j.error) throw new Error(j.error);
+  return j;
+}
+function setConn(state, msg) {
+  const c = $('#conn'); c.className = 'conn ' + state; $('span', c).textContent = msg;
+  $('#sConnInfo').textContent = msg;
+}
+async function loadAll(manual) {
+  setConn('', 'กำลังเชื่อมต่อชีต…');
+  try {
+    const r = await api('load');
+    S.online = true;
+    if (r.settings && Object.keys(r.settings).length) { S.set = mergeSet(r.settings); lsSet('memo.set', JSON.stringify(S.set)); }
+    if (Array.isArray(r.memos)) { S.memos = r.memos; lsSet('memo.memos', JSON.stringify(S.memos)); }
+    setConn('ok', 'เชื่อมชีตแล้ว · ' + thd(S.memos.length) + ' ฉบับ');
+    if (manual) toast('โหลดข้อมูลจากชีตแล้ว');
+  } catch (e) {
+    S.online = false;
+    setConn('bad', 'ยังเชื่อมชีตไม่ได้ · ทำงานในเครื่องนี้');
+    $('#sConnInfo').textContent = 'สาเหตุ: ' + e.message;
+    if (manual) toast('เชื่อมชีตไม่ได้: ' + e.message, true);
+  }
+  fillSettings(); renderAll();
+}
+
+/* ---------- แจ้งเตือน / หน้ารอ ---------- */
+let toastT;
+function toast(msg, bad) { const t = $('#toast'); t.textContent = msg; t.className = 'on' + (bad ? ' bad' : ''); clearTimeout(toastT); toastT = setTimeout(() => t.className = '', 3200); }
+const FLOWER = '<svg class="flower" viewBox="0 0 64 64"><g fill="none" stroke="#b8913a" stroke-width="2"><path d="M32 6 58 32 32 58 6 32Z" stroke-opacity=".5"/><path d="M32 32c-5-6-5-12 0-17 5 5 5 11 0 17zm0 0c5 6 5 12 0 17-5-5-5-11 0-17zm0 0c6-5 12-5 17 0-5 5-11 5-17 0zm0 0c-6 5-12 5-17 0 5-5 11-5 17 0z" fill="rgba(220,188,102,.25)"/><circle cx="32" cy="32" r="3.5" fill="#1f4d3a" stroke="none"/></g></svg>';
+function waitOn(msg, sub) { waitOff(); const d = document.createElement('div'); d.className = 'wait'; d.id = 'wait'; d.innerHTML = `<div class="box">${FLOWER}${esc(msg)}<small>${esc(sub || '')}</small></div>`; document.body.appendChild(d); }
+function waitOff() { const w = $('#wait'); if (w) w.remove(); }
+
+/* ====================================================================
+   กระดาษบันทึกข้อความ
+   ==================================================================== */
+// คำที่ห้ามตัดคร่อมบรรทัด
+const KEEP = ['สถาบันบำราศนราดูร', 'รองผู้อำนวยการสถาบัน', 'ผู้อำนวยการ', 'นอกเวลาราชการ', 'วันหยุดราชการ', 'กลุ่มการพยาบาล', 'หน่วยงานไตเทียม', 'หน่วยไตเทียม',
+  'เครื่องไตเทียม', 'ไตเทียม', 'ผู้ป่วย', 'ผู้รับจ้าง', 'ผู้รับบริการ', 'พยาบาลวิชาชีพ', 'ฮีโมเอ็กซ์เปิร์ด', 'โพแทสเซียม', 'ใบแจ้งหนี้', 'ใบเสร็จรับเงิน', 'ใบวางบิล',
+  'งานพัสดุ', 'การรับบริการ', 'ค่าตอบแทน', 'เจ้าหน้าที่', 'ภาษีมูลค่าเพิ่ม', 'กระทรวงสาธารณสุข', 'กรมควบคุมโรค', 'หลักประกันสุขภาพ', 'ฟอกเลือด', 'เบิกจ่าย', 'ทันท่วงที',
+  'ประสิทธิภาพ', 'ความปลอดภัย', 'ปฏิบัติงาน', 'สัญญาจ้าง', 'ไตวายเรื้อรัง', 'ระยะสุดท้าย', 'ครบถ้วน', 'เรียบร้อย', 'พระคุณ', 'อนุมัติ', 'พิจารณา', 'ดำเนินการ'];
+const UNITS = 'บาท|ครั้ง|ราย|คน|เวร|ชั่วโมง|ชม\\.|นาที|วัน|เดือน|ปี|ฉบับ|แผ่น|เครื่อง|เตียง|หน่วย|ชุด|รายการ|เท่า|%';
+let keepRe = null;
+function buildKeepRe() {
+  const extra = [S.set.signName, S.set.bill.company].filter(Boolean).map(s => s.replace(/\s+/g, ' ').trim());
+  const words = [...new Set([...KEEP, ...extra])].sort((a, b) => b.length - a.length).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+'));
+  // วันที่: กัน "วัน เดือน" ไว้ด้วยกัน (ให้ปีขึ้นบรรทัดใหม่ได้ บรรทัดบนจะไม่ถูกยืดมาก) · ถ้าไม่มีวัน กัน "เดือน ปี"
+  const date = `[0-9๐-๙]{1,2}\\s+(?:${TM.join('|')})|(?:${TM.join('|')})\\s+(?:พ\\.ศ\\.\\s*)?[0-9๐-๙]{4}`;
+  const num = `(?:พ\\.ศ\\.\\s*)?[0-9๐-๙][0-9๐-๙,./]*\\s*(?:${UNITS})`;
+  const lead = `(?:ร้อยละ|จำนวน|ข้อ|หมวด|ครั้งที่|ลำดับที่|เลขที่)\\s+[0-9๐-๙][0-9๐-๙,./]*(?:\\s*(?:${UNITS}))?`;
+  const be = `พ\\.ศ\\.\\s*[0-9๐-๙]{4}`;
+  keepRe = new RegExp(`(${date}|${lead}|${be}|${num}|${words.join('|')})`, 'g');
+}
+// แปลงข้อความเป็น HTML: กันคำ/ตัวเลขไม่ให้ตัดคร่อมบรรทัด และคงช่องว่างคู่
+function prot(s) {
+  if (!keepRe) buildKeepRe();
+  s = String(s == null ? '' : s);
+  let out = '', last = 0;
+  s.replace(keepRe, (m, _g, off) => { out += sp(esc(s.slice(last, off))) + '<span class="nw">' + sp(esc(m)) + '</span>'; last = off + m.length; return m; });
+  return out + sp(esc(s.slice(last)));
+}
+const sp = h => h.replace(/ {2,}/g, m => '\u00a0'.repeat(m.length - 1) + ' ');
+const ND = s => S.set.thaiDigits ? thd(s) : ard(s);
+
+// แยกเนื้อความเป็นย่อหน้า: บรรทัดว่างคั่นย่อหน้า · บรรทัด ๑) = ข้อย่อย · บรรทัดอื่นในย่อหน้าเดียวกัน = บรรทัดต่อ (ย่อหน้า ๒.๕ ซม.)
+function parseParas(txt) {
+  const blocks = String(txt || '').replace(/\r/g, '').split(/\n[ \t]*\n+/).map(b => b.split('\n').map(l => l.trim()).filter(Boolean)).filter(b => b.length);
+  return blocks.map(lines => lines.map((l, i) => ({ k: i === 0 && !/^\(?[0-9๐-๙]{1,2}[).]\s/.test(l) ? 'mp' : /^\(?[0-9๐-๙]{1,2}[).]\s/.test(l) ? 'mi' : 'mc', t: l })));
+}
+function dateLine(day, month, year) {
+  const d = String(day || '').trim();
+  return (d ? '   ' + d + '  ' : '          ') + (TM[(+month || 1) - 1]) + ' ' + year;
+}
+function memoHtml(m) {
+  const gap = (+S.set.paraGap >= 0 ? +S.set.paraGap : 9) + 'pt';
+  const blocks = parseParas(ND(m.paras));
+  const P = (l, first) => `<p class="${l.k}"${first ? ` style="margin-top:${gap}"` : ''}>${prot(l.t)}</p>`;
+  let body = '';
+  blocks.forEach((b, bi) => {
+    const html = b.map((l, i) => P(l, i === 0)).join('');
+    if (bi === blocks.length - 1) body += `<div class="keep">${html}${closeSign(m)}</div>`; else body += html;
+  });
+  if (!blocks.length) body = `<div class="keep">${closeSign(m)}</div>`;
+  return `<article class="memo">
+  <img class="garuda" src="${GARUDA}" alt="">
+  <h1 class="m-title">บันทึกข้อความ</h1>
+  <div class="hrow"><b class="lbl">ส่วนราชการ</b><span class="rest">${sp(esc('  ' + ND(m.dept)))}<i class="dots"></i></span><span class="tab" style="left:10.2cm">${sp(esc('โทร. ' + ND(m.tel)))}</span></div>
+  <div class="hrow"><div class="half" style="width:8cm;flex:none"><b class="lbl">ที่</b><span class="rest">${sp(esc('  ' + ND(m.docNo + (m.suffix || ''))))}<i class="dots"></i></span></div><div class="half" style="flex:1"><b class="lbl">วันที่</b><span class="rest">${sp(esc(ND(dateLine(m.day, m.month, m.year))))}<i class="dots"></i></span></div></div>
+  <div class="subj"><b class="lbl">เรื่อง</b><span class="sv">${prot(ND(m.subject))}</span></div>
+  <div class="to"><span class="l">เรียน</span>${prot(ND(m.to))}</div>
+  <div class="bd">${body}</div>
+</article>`;
+}
+function closeSign(m) {
+  const pos = String(m.signPos || '').split('\n').map(s => s.trim()).filter(Boolean);
+  return `${m.closing ? `<p class="mclose">${prot(m.closing)}</p>` : ''}<div class="msign"><p>${sp(esc('(' + (m.signName || '') + ')'))}</p>${pos.map(p => `<p>${prot(ND(p))}</p>`).join('')}</div>`;
+}
+// วางกระดาษลงในกรอบตัวอย่าง แล้วย่อให้พอดีความกว้าง
+function paintPaper(host, memos) {
+  host.innerHTML = memos.map(m => `<div class="sheet">${memoHtml(m)}</div>`).join('');
+  fitHost(host);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => fitHost(host));
+}
+function fitHost(host) {
+  const sheets = $$('.sheet', host); if (!sheets.length) return;
+  const w = sheets[0].offsetWidth, k = Math.min(1, host.clientWidth / w);
+  let h = 0;
+  sheets.forEach(sh => {
+    $$('.pgcut', sh).forEach(x => x.remove());
+    const memo = $('.memo', sh), mmPx = sh.offsetWidth / 210, avail = (297 - 15 - 20) * mmPx;
+    if (memo.offsetHeight > avail + 2) {     // เนื้อหาเกิน ๑ หน้า: แสดงเส้นตัดหน้าโดยประมาณ
+      const c = document.createElement('div'); c.className = 'pgcut'; c.style.top = (297 - 20) * mmPx + 'px';
+      c.innerHTML = '<span>ขึ้นหน้า ๒ ประมาณตรงนี้</span>'; sh.appendChild(c);
+    }
+    sh.style.transform = `scale(${k})`; sh.style.marginBottom = (k < 1 ? -(sh.offsetHeight * (1 - k)) : 0) + 'px';
+    h += sh.offsetHeight * k + 14;
+  });
+  host.style.height = (h - 14) + 'px';
+}
+
+/* ---------- สร้าง PDF (พิมพ์ / บันทึกเป็น PDF ของเบราว์เซอร์) ---------- */
+async function printMemos(memos, name, onePage) {
+  const pr = $('#printRoot');
+  pr.innerHTML = memos.map(m => `<div class="pdoc${onePage ? ' one' : ''}">${memoHtml(m)}</div>`).join('');
+  $('#pageCss').textContent = `@page{size:A4;margin:20.7mm 20mm 20mm 30mm;@top-center{content:"- " counter(page${S.set.thaiDigits ? ',thai' : ''}) " -";font-family:'MemoTH','MemoFB',serif;font-size:16pt;line-height:18.1pt;vertical-align:top;padding-top:10mm}}
+@page :first{margin-top:15mm;@top-center{content:none}}
+@page one{margin-top:15mm;@top-center{content:none}}`;
+  if (document.fonts) await document.fonts.ready;
+  const old = document.title;
+  document.title = String(name || 'บันทึกข้อความ').replace(/[\\/:*?"<>|#&']/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90);
+  const done = () => { document.title = old; window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  window.print();
+  setTimeout(done, 1500);
+}
+
+/* ====================================================================
+   หน้าเบิกค่าฟอกเลือด ๕/๑ · ๕/๒
+   ==================================================================== */
+const unitTH = u => u === '5/2' ? '๕/๒' : '๕/๑';
+function autoRange(m, y) { const last = new Date(+y - 543, +m, 0).getDate(); return `วันที่ ๑ ถึง ${thd(last)} ${TM[m - 1]} ${thd(y)}`; }
+function billMemo(u) {
+  const B = S.bill, U = B.u[u], C = S.set.bill, K = C.units[u];
+  const cv = numOf(K.contractValue), amt = numOf(U.amount), cases = numOf(U.cases);
+  const range = U.rangeAuto || !U.range ? autoRange(B.month, B.year) : U.range;
+  const company = (C.company || '').trim();
+  const amtTxt = hasNum(U.amount) ? `${fmtMoney(amt)} บาท (${bahtText(amt)})` : '.................. บาท (..................)';
+  const casesTxt = hasNum(U.cases) ? `${Math.round(cases).toLocaleString('en-US')}` : '..........';
+  return {
+    type: 'bill', unit: u, id: `bill-${u}-${B.year}-${B.month}`,
+    dept: S.set.dept, tel: S.set.tel, docNo: S.set.docNo, suffix: U.suffix || '',
+    day: B.day, month: B.dmonth, year: B.dyear,
+    subject: `ขออนุมัติเบิกค่าบริการการฟอกเลือดด้วยเครื่องไตเทียม  ${K.place} ประจำเดือน ${TM[B.month - 1]} ${B.year}`,
+    to: C.to,
+    paras: `ตามที่สถาบันบำราศนราดูร ได้ทำสัญญาจ้างทำของเลขที่ ${K.contractNo} ลงวันที่ ${K.contractDate} จ้างเหมาบริการฟอกเลือดด้วยเครื่องไตเทียมกับบริษัท${company} เป็นเงิน ${K.contractValue} บาท (${bahtText(cv)}) โดยได้ดำเนินการฟอกเลือดด้วยเครื่องไตเทียมให้กับผู้ป่วยไตวายเรื้อรังระยะสุดท้ายไปแล้วนั้น
+
+ทางบริษัท${company} ผู้รับจ้างได้ส่งเอกสารใบแจ้งหนี้/ใบเสร็จรับเงิน/ใบวางบิลการรับบริการฟอกเลือดด้วยเครื่องไตเทียม ระหว่าง${range} เป็นจำนวนของการฟอกเลือด ${casesTxt} ครั้ง เป็นเงินทั้งสิ้น ${amtTxt} ทั้งนี้ หน่วยไตเทียม สถาบันบำราศนราดูร ได้ดำเนินการตรวจสอบรายการการฟอกเลือดด้วยเครื่องไตเทียมตามเอกสารใบแจ้งหนี้/ใบเสร็จรับเงิน/ใบวางบิล ที่แนบมาพร้อมนี้แล้ว ถูกต้องครบถ้วน จึงขอให้งานพัสดุโปรดพิจารณาดำเนินการเบิกจ่ายให้แก่ผู้รับจ้างต่อไป`,
+    closing: CLOSINGS[0], signName: S.set.signName, signPos: C.signPos,
+    bill: { month: B.month, year: B.year, cases: U.cases, amount: U.amount, range: U.range, rangeAuto: U.rangeAuto }
+  };
+}
+function initBill() {
+  const mo = TM.map((t, i) => `<option value="${i + 1}">${t}</option>`).join('');
+  $('#bMonth').innerHTML = mo; $('#bDMonth').innerHTML = mo; $('#fMonth').innerHTML = mo;
+  $$('#bTabs .utab').forEach(b => b.onclick = () => { S.bill.unit = b.dataset.u; saveLocal(); fillBill(); renderBill(); });
+  const on = (id, f) => $(id).addEventListener('input', () => { f($(id).value); saveLocal(); renderBill(); });
+  on('#bMonth', v => { S.bill.month = +v; });
+  on('#bYear', v => { S.bill.year = +ard(v) || beNow; });
+  on('#bDay', v => { S.bill.day = v.trim(); });
+  on('#bDMonth', v => { S.bill.dmonth = +v; });
+  on('#bDYear', v => { S.bill.dyear = +ard(v) || beNow; });
+  on('#bCases', v => { cu().cases = v; });
+  on('#bAmount', v => { cu().amount = v; });
+  on('#bRange', v => { cu().range = v; cu().rangeAuto = !v.trim(); });
+  on('#bSuffix', v => { cu().suffix = v.trim(); });
+  on('#bSignPos', v => { S.set.bill.signPos = v; saveSetLocal(); });
+  const onC = (id, k) => $(id).addEventListener('input', () => { S.set.bill.units[S.bill.unit][k] = $(id).value; saveSetLocal(); renderBill(); });
+  onC('#cNo', 'contractNo'); onC('#cDate', 'contractDate'); onC('#cValue', 'contractValue'); onC('#cPlace', 'place');
+  $('#cCompany').addEventListener('input', () => { S.set.bill.company = $('#cCompany').value; saveSetLocal(); keepRe = null; renderBill(); });
+  $('#cTo').addEventListener('input', () => { S.set.bill.to = $('#cTo').value; saveSetLocal(); renderBill(); });
+  // จัดรูปตัวเลขเมื่อพิมพ์เสร็จ
+  $('#bAmount').addEventListener('change', () => { const v = $('#bAmount').value; if (hasNum(v)) { cu().amount = thd(fmtMoney(numOf(v))); $('#bAmount').value = cu().amount; saveLocal(); renderBill(); } });
+  $('#bCases').addEventListener('change', () => { const v = $('#bCases').value; if (hasNum(v)) { cu().cases = thd(Math.round(numOf(v)).toLocaleString('en-US')); $('#bCases').value = cu().cases; saveLocal(); renderBill(); } });
+  $('#cValue').addEventListener('change', () => { const v = $('#cValue').value; if (hasNum(v)) { S.set.bill.units[S.bill.unit].contractValue = thd(fmtMoney(numOf(v))); $('#cValue').value = S.set.bill.units[S.bill.unit].contractValue; saveSetLocal(); renderBill(); } });
+  $('#bPdf').onclick = () => { const m = billMemo(S.bill.unit); printMemos([m], `บันทึกเบิกค่าฟอกเลือด ${S.bill.unit.replace('/', '-')} ${TM[S.bill.month - 1]} ${S.bill.year}`, true); };
+  $('#bPdfAll').onclick = () => printMemos([billMemo('5/1'), billMemo('5/2')], `บันทึกเบิกค่าฟอกเลือด 5-1 และ 5-2 ${TM[S.bill.month - 1]} ${S.bill.year}`, true);
+  $('#bSave').onclick = async () => { const ms = [billMemo('5/1'), billMemo('5/2')]; await saveMemos(ms); };
+  $('#bToFree').onclick = () => {
+    const m = billMemo(S.bill.unit);
+    S.free = { id: '', day: m.day, month: m.month, year: m.year, suffix: m.suffix, subject: m.subject, to: m.to, paras: m.paras, closing: m.closing, signName: m.signName, signPos: m.signPos };
+    saveLocal(); fillFree(); go('ai'); toast('คัดลอกไปหน้าร่างบันทึกแล้ว แก้ถ้อยคำได้เลย');
+  };
+}
+const cu = () => S.bill.u[S.bill.unit];
+function saveSetLocal() { lsSet('memo.set', JSON.stringify(S.set)); clearTimeout(saveSetLocal.t); saveSetLocal.t = setTimeout(() => { if (S.online) api('saveSettings', { settings: S.set }).catch(() => { }); }, 1500); }
+function fillBill() {
+  const B = S.bill, U = cu(), K = S.set.bill.units[B.unit];
+  $('#bMonth').value = B.month; $('#bYear').value = thd(B.year); $('#bDay').value = B.day; $('#bDMonth').value = B.dmonth; $('#bDYear').value = thd(B.dyear);
+  $('#bCases').value = U.cases; $('#bAmount').value = U.amount; $('#bRange').value = U.rangeAuto ? '' : U.range; $('#bRange').placeholder = autoRange(B.month, B.year);
+  $('#bSuffix').value = U.suffix; $('#bSignPos').value = S.set.bill.signPos;
+  $('#cNo').value = K.contractNo; $('#cDate').value = K.contractDate; $('#cValue').value = K.contractValue; $('#cPlace').value = K.place;
+  $('#cCompany').value = S.set.bill.company; $('#cTo').value = S.set.bill.to;
+  $$('#bTabs .utab').forEach(b => b.classList.toggle('on', b.dataset.u === B.unit));
+}
+function renderBill() {
+  const B = S.bill;
+  $('#bRange').placeholder = autoRange(B.month, B.year);
+  const a = numOf(cu().amount);
+  $('#bAmtText').textContent = hasNum(cu().amount) ? '(' + bahtText(a) + ')' : '';
+  const s1 = numOf(B.u['5/1'].amount), s2 = numOf(B.u['5/2'].amount);
+  const c1 = numOf(B.u['5/1'].cases), c2 = numOf(B.u['5/2'].cases);
+  $('#sum51').textContent = thd(fmtMoney(s1)); $('#sum52').textContent = thd(fmtMoney(s2)); $('#sumAll').textContent = thd(fmtMoney(s1 + s2));
+  $('#bTab51').textContent = c1 ? thd(c1.toLocaleString('en-US')) : '–'; $('#bTab52').textContent = c2 ? thd(c2.toLocaleString('en-US')) : '–';
+  $('#bPrevT').textContent = 'ตัวอย่าง ' + unitTH(B.unit);
+  paintPaper($('#bFit'), [billMemo(B.unit)]);
+}
+
+/* ====================================================================
+   หน้าร่างบันทึกด้วย AI / แก้ไขบันทึกทั่วไป
+   ==================================================================== */
+function freeMemo() {
+  const F = S.free;
+  return { type: 'free', unit: '', id: F.id, dept: S.set.dept, tel: S.set.tel, docNo: S.set.docNo, suffix: F.suffix, day: F.day, month: F.month, year: F.year,
+    subject: F.subject, to: F.to, paras: F.paras, closing: F.closing, signName: F.signName, signPos: F.signPos };
+}
+function initFree() {
+  $('#aPurpose').innerHTML = PURPOSES.map((p, i) => `<option value="${i}">${p[0]}</option>`).join('');
+  $('#fClosing').innerHTML = CLOSINGS.map((c, i) => `<option value="${i}">${esc(c.replace(/ {2}/g, ' '))}</option>`).join('') + '<option value="none">(ไม่มีคำลงท้าย)</option>';
+  $('#aPurpose').value = S.ai.purpose;
+  $('#aBrief').value = S.ai.brief; $('#aAttach').value = S.ai.attach;
+  $$('#aLen button').forEach(b => { b.classList.toggle('on', b.dataset.l === S.ai.len); b.onclick = () => { S.ai.len = b.dataset.l; $$('#aLen button').forEach(x => x.classList.toggle('on', x === b)); saveLocal(); }; });
+  $('#aPurpose').addEventListener('change', () => {
+    S.ai.purpose = +$('#aPurpose').value; const ci = PURPOSES[S.ai.purpose][1];
+    if (ci >= 0) { S.free.closing = CLOSINGS[ci]; fillFree(); renderFree(); }
+    saveLocal();
+  });
+  $('#aBrief').addEventListener('input', () => { S.ai.brief = $('#aBrief').value; saveLocal(); });
+  $('#aAttach').addEventListener('input', () => { S.ai.attach = $('#aAttach').value; saveLocal(); });
+  const on = (id, k, f) => $(id).addEventListener('input', () => { S.free[k] = f ? f($(id).value) : $(id).value; markDirty(); saveLocal(); renderFree(); });
+  on('#fDay', 'day', v => v.trim()); on('#fMonth', 'month', v => +v); on('#fYear', 'year', v => +ard(v) || beNow);
+  on('#fSuffix', 'suffix', v => v.trim()); on('#fSubject', 'subject', v => v.replace(/\s*\n\s*/g, ' ')); on('#fTo', 'to'); on('#fParas', 'paras');
+  on('#fSignName', 'signName'); on('#fSignPos', 'signPos');
+  $('#fClosing').addEventListener('change', () => { const v = $('#fClosing').value; S.free.closing = v === 'none' ? '' : CLOSINGS[+v]; markDirty(); saveLocal(); renderFree(); });
+  $('#aDraft').onclick = aiDraft; $('#aSubj').onclick = aiSubjects; $('#aPolish').onclick = aiPolish;
+  $('#aUndo').onclick = () => { if (!S.undo) return; S.free.paras = S.undo; S.undo = null; $('#aUndo').classList.add('hide'); fillFree(); renderFree(); saveLocal(); };
+  $('#aNew').onclick = () => { if (S.free.paras && !confirm('ล้างบันทึกที่กำลังแก้ เพื่อเริ่มฉบับใหม่?')) return; S.free = defaultFree(); S.undo = null; $('#aSubjList').innerHTML = ''; $('#aMiss').classList.add('hide'); fillFree(); renderFree(); saveLocal(); };
+  $('#fPdf').onclick = () => printMemos([freeMemo()], 'บันทึกข้อความ ' + (S.free.subject || '').slice(0, 60), false);
+  $('#fSave').onclick = async () => { const m = freeMemo(); if (!m.id) { m.id = uid(); S.free.id = m.id; } await saveMemos([m]); setFreeState('saved'); saveLocal(); };
+}
+function markDirty() { if (S.free.id) setFreeState('dirty'); }
+function setFreeState(st) {
+  const p = $('#fState');
+  if (!S.free.id) { p.classList.add('hide'); return; }
+  p.classList.remove('hide'); p.textContent = st === 'dirty' ? 'มีการแก้ไข ยังไม่บันทึก' : 'บันทึกแล้ว';
+  p.className = 'pill ' + (st === 'dirty' ? 'gold' : '');
+}
+function fillFree() {
+  const F = S.free;
+  $('#fDay').value = F.day; $('#fMonth').value = F.month; $('#fYear').value = thd(F.year); $('#fSuffix').value = F.suffix;
+  $('#fSubject').value = F.subject; $('#fTo').value = F.to; $('#fParas').value = F.paras;
+  const ci = CLOSINGS.indexOf(F.closing);
+  if (ci < 0 && F.closing) addCustomClosing(F.closing);
+  else $('#fClosing').value = F.closing ? ci : 'none';
+  $('#fSignName').value = F.signName; $('#fSignPos').value = F.signPos;
+}
+function addCustomClosing(c) { CLOSINGS.push(c); $('#fClosing').insertAdjacentHTML('beforeend', `<option value="${CLOSINGS.length - 1}">${esc(c)}</option>`); $('#fClosing').value = CLOSINGS.length - 1; }
+function renderFree() { paintPaper($('#fFit'), [freeMemo()]); }
+
+/* ---------- เรียก AI ---------- */
+function showErr(e) { $('#aErr').innerHTML = `<div class="err">${esc(e.message || e)}</div>`; }
+async function aiDraft() {
+  const brief = $('#aBrief').value.trim();
+  if (!brief) { toast('กรุณาเล่าเรื่องที่ต้องการเขียนก่อน', true); $('#aBrief').focus(); return; }
+  if (S.free.paras && !confirm('AI จะเขียนเรื่องและเนื้อความใหม่แทนของเดิม ต้องการทำต่อหรือไม่?')) return;
+  $('#aErr').innerHTML = ''; waitOn('AI กำลังร่างบันทึกข้อความ…', 'ประมาณ ๑๐–๓๐ วินาที');
+  try {
+    const p = PURPOSES[S.ai.purpose];
+    const r = await api('ai', { mode: 'draft', purpose: p[0], closingHint: p[1] >= 0 ? CLOSINGS[p[1]] : '', brief, attach: $('#aAttach').value.trim(), length: S.ai.len,
+      to: S.free.to || S.set.to, unit: S.set.dept, signPos: S.free.signPos || S.set.signPos, closings: CLOSINGS });
+    const d = r.result || {};
+    S.undo = S.free.paras || null; $('#aUndo').classList.toggle('hide', !S.undo);
+    if (d.subject) S.free.subject = String(d.subject).trim();
+    if (d.to) S.free.to = String(d.to).trim();
+    if (Array.isArray(d.paragraphs)) S.free.paras = d.paragraphs.map(x => String(x).trim()).filter(Boolean).join('\n\n');
+    if (d.closing) { const c = String(d.closing).trim(), norm = s => s.replace(/\s+/g, ''); const hit = CLOSINGS.find(x => norm(x) === norm(c)); S.free.closing = hit || c; if (!hit) addCustomClosing(c); }
+    const miss = Array.isArray(d.missing) ? d.missing.filter(Boolean) : [];
+    $('#aMiss').innerHTML = miss.length ? '<b>สิ่งที่ควรเติมเอง</b>' + miss.map(x => `<li>${esc(x)}</li>`).join('') : '';
+    $('#aMiss').classList.toggle('hide', !miss.length);
+    markDirty(); fillFree(); renderFree(); saveLocal(); toast('AI ร่างเสร็จแล้ว ตรวจทานก่อนใช้นะคะ');
+  } catch (e) { showErr(e); } finally { waitOff(); }
+}
+async function aiSubjects() {
+  const ctx = ($('#aBrief').value.trim() + '\n' + S.free.paras).trim();
+  if (!ctx && !S.free.subject) { toast('ยังไม่มีเนื้อหาให้ AI คิดชื่อเรื่อง', true); return; }
+  $('#aErr').innerHTML = ''; waitOn('AI กำลังคิดชื่อเรื่อง…');
+  try {
+    const r = await api('ai', { mode: 'subjects', subject: S.free.subject, brief: $('#aBrief').value.trim(), paras: S.free.paras, purpose: PURPOSES[S.ai.purpose][0] });
+    const list = (r.result && r.result.subjects) || [];
+    $('#aSubjList').innerHTML = list.map(s => `<button class="chip" data-s="${esc(s)}">${esc(s)}</button>`).join('') || '<span class="muted">AI ไม่ได้เสนอชื่อเรื่อง</span>';
+    $$('#aSubjList .chip').forEach(c => c.onclick = () => { S.free.subject = c.dataset.s; markDirty(); fillFree(); renderFree(); saveLocal(); $('#aSubjList').innerHTML = ''; });
+  } catch (e) { showErr(e); } finally { waitOff(); }
+}
+async function aiPolish() {
+  if (!S.free.paras.trim()) { toast('ยังไม่มีเนื้อความให้เกลา', true); return; }
+  $('#aErr').innerHTML = ''; waitOn('AI กำลังเกลาภาษา…', 'ข้อเท็จจริงและตัวเลขจะคงเดิม');
+  try {
+    const r = await api('ai', { mode: 'polish', subject: S.free.subject, paras: S.free.paras, purpose: PURPOSES[S.ai.purpose][0] });
+    const ps = (r.result && r.result.paragraphs) || [];
+    if (!ps.length) throw new Error('AI ไม่ได้ส่งเนื้อความกลับมา');
+    S.undo = S.free.paras; $('#aUndo').classList.remove('hide');
+    S.free.paras = ps.map(x => String(x).trim()).filter(Boolean).join('\n\n');
+    markDirty(); fillFree(); renderFree(); saveLocal(); toast('เกลาภาษาแล้ว กด "ย้อนกลับ" ได้ถ้าไม่ชอบ');
+  } catch (e) { showErr(e); } finally { waitOff(); }
+}
+
+/* ====================================================================
+   บันทึกลงชีต / ประวัติ
+   ==================================================================== */
+function packMemo(m) {
+  return { id: m.id, type: m.type, unit: m.unit || '', docNo: m.docNo + (m.suffix || ''), docDate: ND(dateLine(m.day, m.month, m.year)).trim(),
+    subject: m.subject, to: m.to, data: m };
+}
+async function saveMemos(ms) {
+  const rows = ms.map(packMemo), stamp = new Date().toISOString();
+  rows.forEach(r => { const i = S.memos.findIndex(x => x.id === r.id); const old = i >= 0 ? S.memos[i] : null; const rec = Object.assign({}, r, { created: old ? old.created : stamp, updated: stamp }); if (i >= 0) S.memos[i] = rec; else S.memos.unshift(rec); });
+  lsSet('memo.memos', JSON.stringify(S.memos));
+  if (!S.online) { toast('บันทึกไว้ในเครื่องนี้แล้ว (ยังเชื่อมชีตไม่ได้)', true); renderHist(); return; }
+  waitOn('กำลังบันทึกลงชีต…');
+  try { const r = await api('saveMemo', { memos: rows }); if (Array.isArray(r.memos)) { S.memos = r.memos; lsSet('memo.memos', JSON.stringify(S.memos)); } toast('บันทึกลงชีตแล้ว ' + thd(rows.length) + ' ฉบับ'); setConn('ok', 'เชื่อมชีตแล้ว · ' + thd(S.memos.length) + ' ฉบับ'); }
+  catch (e) { toast('บันทึกลงชีตไม่สำเร็จ: ' + e.message, true); }
+  finally { waitOff(); renderHist(); }
+}
+function initHist() {
+  $('#hQ').addEventListener('input', () => { S.hQ = $('#hQ').value.trim(); renderHist(); });
+  $$('#hType button').forEach(b => b.onclick = () => { S.hType = b.dataset.t; $$('#hType button').forEach(x => x.classList.toggle('on', x === b)); renderHist(); });
+  $('#hReload').onclick = () => loadAll(true);
+  $('#hList').addEventListener('click', async ev => {
+    const b = ev.target.closest('button[data-a]'); if (!b) return;
+    const rec = S.memos.find(x => x.id === b.dataset.id); if (!rec) return;
+    const m = rec.data || {};
+    if (b.dataset.a === 'pdf') return printMemos([m], (m.type === 'bill' ? 'บันทึกเบิกค่าฟอกเลือด ' : 'บันทึกข้อความ ') + (m.subject || '').slice(0, 60), m.type === 'bill');
+    if (b.dataset.a === 'open' || b.dataset.a === 'copy') return openMemo(m, b.dataset.a === 'copy');
+    if (b.dataset.a === 'del') {
+      if (!confirm('ลบบันทึกเรื่อง\n"' + (m.subject || '') + '"\nออกจากชีต? ลบแล้วกู้คืนไม่ได้')) return;
+      S.memos = S.memos.filter(x => x.id !== rec.id); lsSet('memo.memos', JSON.stringify(S.memos)); renderHist();
+      if (S.online) { try { await api('deleteMemo', { id: rec.id }); toast('ลบแล้ว'); } catch (e) { toast('ลบในชีตไม่สำเร็จ: ' + e.message, true); } }
+    }
+  });
+}
+function openMemo(m, asCopy) {
+  if (m.type === 'bill' && !asCopy) {
+    const b = m.bill || {};
+    S.bill.unit = m.unit || '5/1'; S.bill.month = +b.month || S.bill.month; S.bill.year = +b.year || S.bill.year;
+    S.bill.day = m.day || ''; S.bill.dmonth = +m.month || S.bill.dmonth; S.bill.dyear = +m.year || S.bill.dyear;
+    Object.assign(S.bill.u[S.bill.unit], { cases: b.cases || '', amount: b.amount || '', range: b.range || '', rangeAuto: b.rangeAuto !== false, suffix: m.suffix || '' });
+    saveLocal(); fillBill(); go('bill'); return;
+  }
+  S.free = { id: asCopy ? '' : m.id, day: asCopy ? '' : (m.day || ''), month: asCopy ? now.getMonth() + 1 : (+m.month || now.getMonth() + 1), year: asCopy ? beNow : (+m.year || beNow),
+    suffix: asCopy ? '' : (m.suffix || ''), subject: m.subject || '', to: m.to || S.set.to, paras: m.paras || '', closing: m.closing || '', signName: m.signName || S.set.signName, signPos: m.signPos || S.set.signPos };
+  saveLocal(); fillFree(); setFreeState('saved'); go('ai');
+  toast(asCopy ? 'ทำสำเนาแล้ว แก้ไขเป็นฉบับใหม่ได้เลย' : 'เปิดบันทึกเดิมมาแก้ไขแล้ว');
+}
+function fmtStamp(s) { const d = new Date(s); if (isNaN(d)) return ''; return thd(`${d.getDate()} ${TMS[d.getMonth()]} ${d.getFullYear() + 543} · ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} น.`); }
+function renderHist() {
+  const q = S.hQ.toLowerCase(), qa = ard(q);
+  const list = S.memos.filter(r => (!S.hType || r.type === S.hType) && (!q || ard([r.subject, r.docNo, r.docDate, r.to].join(' ')).toLowerCase().includes(qa)))
+    .sort((a, b) => String(b.updated || '').localeCompare(String(a.updated || '')));
+  $('#hList').innerHTML = list.length ? list.map(r => `<div class="card hcard">
+    <div class="row"><span class="pill ${r.type === 'bill' ? 'gold' : ''}">${r.type === 'bill' ? 'เบิกค่าฟอกเลือด ' + unitTH(r.unit) : 'บันทึกทั่วไป'}</span><span class="sp"></span><span class="m">${esc(fmtStamp(r.updated))}</span></div>
+    <div class="s">${esc(thd(r.subject || '(ไม่มีชื่อเรื่อง)'))}</div>
+    <div class="m">ที่ ${esc(thd(r.docNo || ''))} · ${esc(thd(r.docDate || ''))}</div>
+    <div class="row"><button class="btn pri sm" data-a="open" data-id="${esc(r.id)}">เปิดแก้ไข</button><button class="btn gold sm" data-a="pdf" data-id="${esc(r.id)}">PDF</button><button class="btn ghost sm" data-a="copy" data-id="${esc(r.id)}">ทำสำเนา</button><span class="sp"></span><button class="btn red sm" data-a="del" data-id="${esc(r.id)}" aria-label="ลบ">ลบ</button></div>
+  </div>`).join('') : `<div class="empty card" style="grid-column:1/-1"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 10h28l12 12v32H12z"/><path d="M40 10v12h12M20 32h24M20 40h16"/></svg>ยังไม่มีบันทึกที่ตรงกับการค้นหา</div>`;
+}
+
+/* ====================================================================
+   ตั้งค่า
+   ==================================================================== */
+function fillSettings() {
+  const s = S.set;
+  $('#sDept').value = s.dept; $('#sTel').value = s.tel; $('#sDocNo').value = s.docNo; $('#sTo').value = s.to;
+  $('#sSignName').value = s.signName; $('#sSignPos').value = s.signPos; $('#sGap').value = thd(s.paraGap);
+  $$('#sDigits button').forEach(b => b.classList.toggle('on', (b.dataset.d === '1') === !!s.thaiDigits));
+  $('#sUrl').textContent = SCRIPT_URL;
+}
+function initSettings() {
+  $$('#sDigits button').forEach(b => b.onclick = () => { $$('#sDigits button').forEach(x => x.classList.toggle('on', x === b)); });
+  $('#sSave').onclick = async () => {
+    const s = S.set;
+    s.dept = $('#sDept').value; s.tel = $('#sTel').value; s.docNo = $('#sDocNo').value; s.to = $('#sTo').value;
+    s.signName = $('#sSignName').value; s.signPos = $('#sSignPos').value; s.paraGap = numOf($('#sGap').value) || 0;
+    s.thaiDigits = $('#sDigits button.on').dataset.d === '1';
+    keepRe = null; lsSet('memo.set', JSON.stringify(s)); renderAll();
+    if (!S.online) { toast('บันทึกในเครื่องนี้แล้ว (ยังเชื่อมชีตไม่ได้)', true); return; }
+    try { await api('saveSettings', { settings: s }); toast('บันทึกการตั้งค่าลงชีตแล้ว'); } catch (e) { toast('บันทึกลงชีตไม่สำเร็จ: ' + e.message, true); }
+  };
+  $('#sReset').onclick = () => { if (!confirm('คืนค่าตั้งต้นทั้งหมด รวมข้อมูลสัญญาของทั้ง ๒ หน่วย?')) return; S.set = mergeSet({}); keepRe = null; fillSettings(); fillBill(); toast('คืนค่าตั้งต้นแล้ว กด "บันทึกการตั้งค่า" เพื่อบันทึกลงชีต'); renderAll(); };
+}
+
+/* ====================================================================
+   เมนู / การเปลี่ยนหน้า
+   ==================================================================== */
+const TITLES = {
+  bill: ['เบิกค่าฟอกเลือด ๕/๑ · ๕/๒', 'บันทึกข้อความถึงงานพัสดุ ประจำเดือน'],
+  ai: ['ร่างบันทึกข้อความด้วย AI', 'ให้ AI ช่วยคิดชื่อเรื่องและเนื้อความ แล้วตรวจแก้ก่อนสร้าง PDF'],
+  hist: ['บันทึกที่เคยทำ', 'เปิดแก้ไข สร้าง PDF ซ้ำ หรือทำสำเนาเป็นฉบับใหม่'],
+  set: ['ตั้งค่า', 'ข้อมูลหัวบันทึก ผู้ลงนาม และรูปแบบหน้ากระดาษ']
+};
+function go(v) {
+  S.view = v; lsSet('memo.view', v);
+  $$('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
+  $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('#pageTitle').innerHTML = `${esc(TITLES[v][0])}<small>${esc(TITLES[v][1])}</small>`;
+  document.body.classList.remove('nav-open');
+  if (v === 'bill') renderBill(); else if (v === 'ai') renderFree(); else if (v === 'hist') renderHist();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function renderAll() { renderBill(); renderFree(); renderHist(); }
+function initNav() {
+  $$('#nav button').forEach(b => b.onclick = () => go(b.dataset.v));
+  $('#menuBtn').onclick = () => { if (innerWidth < 1024) document.body.classList.toggle('nav-open'); else document.body.classList.toggle('side-off'); setTimeout(refit, 450); };
+  $('#scrim').onclick = () => document.body.classList.remove('nav-open');
+  addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('nav-open'); });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(refit, 120); });
+}
+function refit() { fitHost($('#bFit')); fitHost($('#fFit')); }
+
+/* ---------- เริ่มทำงาน ---------- */
+initNav(); initBill(); initFree(); initHist(); initSettings();
+fillBill(); fillFree(); fillSettings(); setFreeState('saved');
+go(['bill', 'ai', 'hist', 'set'].includes(lsGet('memo.view')) ? lsGet('memo.view') : 'bill');
+loadAll(false);
+</script>
+</body>
+</html>
