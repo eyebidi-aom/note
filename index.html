@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="memo-build" content="202612132041">
+<meta name="memo-build" content="202612132131">
 <title>ระบบบันทึกข้อความ · หน่วยไตเทียม</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -164,6 +164,38 @@ textarea.inp{resize:vertical;min-height:84px}
 .pgcut{position:absolute;left:0;right:0;border-top:2px dashed #c0392b;pointer-events:none}
 .pgcut span{position:absolute;right:8mm;top:-26px;font:16px var(--f);background:#fff3f0;color:#c0392b;padding:0 8px;border-radius:8px}
 
+/* ---------- ปฏิทินวันทำการ / วันหยุด ---------- */
+.cal-legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:15.5px;color:var(--ink2)}
+.cal-legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;border:1px solid var(--line)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px}
+.cal .h{text-align:center;font-size:16px;color:var(--muted);font-weight:700}
+.cal .h.we{color:var(--red)}
+.cal button{all:unset;box-sizing:border-box;cursor:pointer;min-height:64px;border-radius:12px;border:1.5px solid var(--line);background:#fff;padding:4px 6px;display:flex;flex-direction:column;gap:1px;position:relative;transition:transform .15s,box-shadow .15s;min-width:0}
+.cal button b{font-size:19px;line-height:1.15}
+.cal button small{font-size:12.5px;line-height:1.2;color:var(--ink2);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cal button:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(80,60,10,.1)}
+.cal button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.cal .we{background:#fbf2dc;border-color:#ecd9a6}
+.cal .ho{background:linear-gradient(160deg,#2b6149,#1f4d3a);border-color:#1f4d3a;color:#fff6dc}
+.cal .ho small{color:#e8dcb5}
+.cal .sp{background:linear-gradient(160deg,#ecd08a,#d6b25a);border-color:#b8913a;color:#2c2008}
+.cal .sp small{color:#4a3a10}
+.cal .cw{background:#fff;border:1.5px dashed var(--gold)}
+.cal button.sel{box-shadow:0 0 0 3px var(--gold2)}
+.cal button.cu::after{content:'';position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#c0392b}
+@media (max-width:640px){.cal{gap:3px}.cal button{min-height:44px;padding:3px 4px;border-radius:9px}.cal button small{display:none}.cal button b{font-size:17px}}
+.dayed{margin-top:12px;border:1.5px solid var(--gold2);background:#fffaf0;border-radius:14px;padding:12px 14px}
+.dayed .row{margin-top:8px}
+.ytbl{width:100%;border-collapse:collapse;font-size:17px;min-width:320px}
+.ytbl th,.ytbl td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.ytbl th{background:var(--green);color:#fff6dc;font-weight:700}
+.ytbl th:first-child{border-radius:10px 0 0 0}.ytbl th:last-child{border-radius:0 10px 0 0}
+.ytbl td:first-child{text-align:left}
+.ytbl tbody tr{cursor:pointer}
+.ytbl tbody tr:hover td{background:#fff8e6}
+.ytbl tr.on td{background:var(--gold3);font-weight:700}
+.ytbl tfoot td{font-weight:700;border-top:2px solid var(--gold2);border-bottom:none}
+
 /* ---------- แถบปุ่มด้านล่าง (มือถือ/แท็บเล็ต) ---------- */
 .mbar{display:none}
 @media (max-width:1180px){
@@ -293,6 +325,7 @@ textarea.inp{resize:vertical;min-height:84px}
   <nav class="nav" id="nav">
     <div class="sec">งานประจำเดือน</div>
     <button data-v="bill" class="on" title="เบิกค่าฟอกเลือด ๕/๑ · ๕/๒"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span class="t">เบิกค่าฟอกเลือด ๕/๑ · ๕/๒</span></button>
+    <button data-v="ot" title="เวร OT นอกเวลา · วันหยุด"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="15.5" cy="15.5" r="3"/><path d="M15.5 14v1.6l1 .8"/></svg><span class="t">เวร OT นอกเวลา · วันหยุด</span></button>
     <div class="sec">ร่างบันทึกใหม่</div>
     <button data-v="ai" title="ร่างบันทึกด้วย AI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c4-1 7-3 10-6l6-6-2-2-6 6c-3 3-5 6-6 10"/><path d="M14 8l2 2"/><path d="M19 15l.7 1.6 1.6.7-1.6.7L19 19.6l-.7-1.6-1.6-.7 1.6-.7zM6 3l.6 1.4L8 5l-1.4.6L6 7l-.6-1.4L4 5l1.4-.6z"/></svg><span class="t">ร่างบันทึกด้วย AI</span></button>
     <div class="sec">คลังเอกสาร</div>
@@ -391,6 +424,72 @@ textarea.inp{resize:vertical;min-height:84px}
   <div class="mbar"><button class="btn ghost" data-jump="#bFit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>ตัวอย่าง</button><button class="btn pri" data-click="#bSave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3"/></svg>บันทึก</button><button class="btn gold" data-click="#bPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>PDF</button><button class="btn gold" data-click="#bPdfAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>๒ หน่วย</button></div>
 </section>
 
+<!-- ================= หน้าเวร OT นอกเวลาและวันหยุด ================= -->
+<section class="view" id="v-ot">
+  <div class="work">
+    <div class="col">
+      <div class="card orn">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>เลือกบันทึกและเดือน</h3>
+        <div class="seg" id="otDoc"><button data-d="req" class="on">ขออนุมัติขึ้นเวร</button><button data-d="claim">เบิกค่าตอบแทน</button></div>
+        <p class="hint" id="otDocHint"></p>
+        <div class="grid2" style="margin-top:10px">
+          <label class="fld"><span>เดือนที่ขึ้นเวร</span><select class="inp y" id="otMonth"></select></label>
+          <label class="fld"><span>ปี พ.ศ.</span><input class="inp y" id="otYear" inputmode="numeric"></label>
+        </div>
+        <div class="row" style="margin-top:8px"><button class="btn ghost sm" id="otPrev">‹ เดือนก่อน</button><button class="btn ghost sm" id="otNext">เดือนถัดไป ›</button></div>
+      </div>
+
+      <div class="card orn">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>ปฏิทิน <span class="pill gold" id="otCalT"></span></span></h3>
+        <div class="cal-legend"><span><i style="background:#fff"></i>วันทำการ</span><span><i style="background:#fbf2dc"></i>เสาร์-อาทิตย์</span><span><i style="background:#1f4d3a"></i>วันหยุดราชการ</span><span><i style="background:#d6b25a"></i>วันหยุดพิเศษที่เพิ่มเอง</span></div>
+        <div class="cal" id="otCal"></div>
+        <div id="otDayEd"></div>
+        <p class="hint">แตะที่วันเพื่อเพิ่มวันหยุดพิเศษ หรือเปลี่ยนวันหยุดเป็นวันทำการ</p>
+        <p class="hint" id="otYearNote" style="color:var(--red)"></p>
+        <div class="stats" id="otSum" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card orn">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg><span id="otFieldsT">ข้อมูลในบันทึก</span></h3>
+        <div id="otFields"></div>
+      </div>
+
+      <div class="card orn">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 20c3 0 4-3 6-3s2 2 4 2 3-4 5-4M14 4l6 6-9 9H5v-6z"/></svg>ผู้ลงนาม</h3>
+        <label class="fld"><span>ชื่อ-สกุล <em>(ไม่ต้องใส่วงเล็บ)</em></span><input class="inp" id="otSignName"></label>
+        <label class="fld" style="margin-top:10px"><span>ตำแหน่ง <em>(ขึ้นบรรทัดใหม่ได้)</em></span><textarea class="inp" id="otSignPos" rows="2" style="min-height:62px"></textarea></label>
+      </div>
+
+      <div class="card">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6"/></svg><span>ภาพรวมทั้งปี <span class="pill gold" id="otYT"></span></span></h3>
+        <div style="overflow-x:auto"><table class="ytbl" id="otYearTbl"></table></div>
+        <div class="divider">การนับเวร</div>
+        <div class="grid2">
+          <label class="fld"><span>วันทำการ <em>(เวรต่อวัน)</em></span><input class="inp" id="otPerWork" inputmode="numeric"></label>
+          <label class="fld"><span>วันหยุด <em>(เวรต่อวัน)</em></span><input class="inp" id="otPerHol" inputmode="numeric"></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <button class="btn pri" id="otSave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg>บันทึกลงชีต (๒ ฉบับ)</button>
+          <button class="btn ghost" id="otToFree"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>ปรับถ้อยคำเอง</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="prev">
+      <div class="prev-bar">
+        <div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg><span id="otPrevT">ตัวอย่าง</span></div>
+        <button class="btn gold" id="otPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>PDF ฉบับนี้</button>
+        <button class="btn pri" id="otPdfAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h10v5H7zM5 8h14v9H5zM8 14h8v7H8z"/></svg>PDF ทั้ง ๒ ฉบับ</button>
+      </div>
+      <div class="desk"><div class="fit" id="oFit"></div></div>
+    </div>
+  </div>
+  <div class="mbar"><button class="btn ghost" data-jump="#oFit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>ตัวอย่าง</button><button class="btn pri" data-click="#otSave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3"/></svg>บันทึก</button><button class="btn gold" data-click="#otPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>PDF</button><button class="btn gold" data-click="#otPdfAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>๒ ฉบับ</button></div>
+</section>
+
 <!-- ================= หน้าร่างบันทึกด้วย AI ================= -->
 <section class="view" id="v-ai">
   <div class="work">
@@ -455,7 +554,7 @@ textarea.inp{resize:vertical;min-height:84px}
 <section class="view" id="v-hist">
   <div class="hist-tools">
     <input class="inp" id="hQ" placeholder="ค้นหาเรื่อง เลขที่ หรือเดือน">
-    <div class="seg" id="hType"><button data-t="" class="on">ทั้งหมด</button><button data-t="bill">เบิกค่าฟอกเลือด</button><button data-t="free">บันทึกทั่วไป</button></div>
+    <div class="seg" id="hType"><button data-t="" class="on">ทั้งหมด</button><button data-t="bill">เบิกค่าฟอกเลือด</button><button data-t="ot">เวร OT</button><button data-t="free">บันทึกทั่วไป</button></div>
     <span class="sp"></span>
     <button class="btn ghost sm" id="hReload">โหลดจากชีตใหม่</button>
   </div>
@@ -573,6 +672,7 @@ const DEF = {
   signPos: 'หัวหน้าหน่วยไตเทียม',
   paraGap: 9,
   thaiDigits: true,
+  ot: { perWork: 1, perHoliday: 2, signName: '', signPos: 'พยาบาลวิชาชีพชำนาญการ\nหัวหน้าหน่วยไตเทียม', rate: '', custom: {} },
   bill: {
     to: 'ผู้อำนวยการสถาบันบำราศนราดูร ผ่านรองผู้อำนวยการสถาบันฝ่ายการพยาบาล',
     company: 'ฮีโมเอ็กซ์เปิร์ด จำกัด',
@@ -618,6 +718,8 @@ function mergeSet(x) {
   s.bill = Object.assign(clone(DEF.bill), (x && x.bill) || {});
   s.bill.units = Object.assign(clone(DEF.bill.units), ((x && x.bill) || {}).units || {});
   for (const u of ['5/1', '5/2']) s.bill.units[u] = Object.assign(clone(DEF.bill.units[u]), s.bill.units[u] || {});
+  s.ot = Object.assign(clone(DEF.ot), (x && x.ot) || {});
+  s.ot.custom = Object.assign({}, ((x && x.ot) || {}).custom || {});
   return s;
 }
 function defaultBill() {
@@ -687,7 +789,7 @@ const KEEP = ['สถาบันบำราศนราดูร', 'รอง�
 const UNITS = 'บาท|ครั้ง|ราย|คน|เวร|ชั่วโมง|ชม\\.|นาที|วัน|เดือน|ปี|ฉบับ|แผ่น|เครื่อง|เตียง|หน่วย|ชุด|รายการ|เท่า|%';
 let keepRe = null;
 function buildKeepRe() {
-  const extra = [S.set.signName, S.set.bill.signName, S.set.bill.company].filter(Boolean).map(s => s.replace(/\s+/g, ' ').trim());
+  const extra = [S.set.signName, S.set.bill.signName, S.set.ot.signName, S.set.bill.company].filter(Boolean).map(s => s.replace(/\s+/g, ' ').trim());
   const words = [...new Set([...KEEP, ...extra])].sort((a, b) => b.length - a.length).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+'));
   // วันที่: กัน "วัน เดือน" ไว้ด้วยกัน (ให้ปีขึ้นบรรทัดใหม่ได้ บรรทัดบนจะไม่ถูกยืดมาก) · ถ้าไม่มีวัน กัน "เดือน ปี"
   const date = `[0-9๐-๙]{1,2}\\s+(?:${TM.join('|')})|(?:${TM.join('|')})\\s+(?:พ\\.ศ\\.\\s*)?[0-9๐-๙]{4}`;
@@ -743,11 +845,28 @@ function closeSign(m) {
   const pos = String(m.signPos || '').split('\n').map(s => s.trim()).filter(Boolean);
   return `${m.closing ? `<p class="mclose">${prot(m.closing)}</p>` : ''}<div class="msign"><p>${sp(esc('(' + (m.signName || '') + ')'))}</p>${pos.map(p => `<p>${prot(ND(p))}</p>`).join('')}</div>`;
 }
+// ชื่อเรื่องที่เกินบรรทัดเพียงเล็กน้อย: บีบช่องไฟให้อยู่บรรทัดเดียวกับคำว่า "เรื่อง" (ไม่ล้นขอบขวา)
+const GSEG = window.Intl && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'grapheme' }) : null;
+function fitSubjects(root) {
+  $$('.memo .subj', root).forEach(sj => {
+    const sv = $('.sv', sj); if (!sv) return;
+    sv.style.letterSpacing = ''; sv.style.whiteSpace = '';
+    const avail = sj.clientWidth - parseFloat(getComputedStyle(sj).paddingLeft);
+    const probe = sv.cloneNode(true);
+    probe.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;display:inline-block;text-indent:0';
+    sj.appendChild(probe); const w = probe.offsetWidth; probe.remove();
+    const over = w - avail;
+    if (over > 0 && over / avail <= 0.02) {
+      const n = GSEG ? [...GSEG.segment(sv.textContent)].length : sv.textContent.length;
+      sv.style.letterSpacing = (-(over + 1) / Math.max(n, 1)).toFixed(3) + 'px'; sv.style.whiteSpace = 'nowrap';
+    }
+  });
+}
 // วางกระดาษลงในกรอบตัวอย่าง แล้วย่อให้พอดีความกว้าง
 function paintPaper(host, memos) {
   host.innerHTML = memos.map(m => `<div class="sheet">${memoHtml(m)}</div>`).join('');
-  fitHost(host);
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => fitHost(host));
+  fitSubjects(host); fitHost(host);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { fitSubjects(host); fitHost(host); });
 }
 function fitHost(host) {
   const sheets = $$('.sheet', host); if (!sheets.length) return;
@@ -774,6 +893,8 @@ async function printMemos(memos, name, onePage) {
 @page :first{margin-top:15mm;@top-center{content:none}}
 @page one{margin-top:15mm;@top-center{content:none}}`;
   if (document.fonts) await document.fonts.ready;
+  pr.style.cssText = 'display:block;position:absolute;left:-10000px;top:0;width:160mm';   // วัดชื่อเรื่องก่อนพิมพ์
+  fitSubjects(pr); pr.style.cssText = '';
   const old = document.title;
   document.title = String(name || 'บันทึกข้อความ').replace(/[\\/:*?"<>|#&']/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90);
   const done = () => { document.title = old; window.removeEventListener('afterprint', done); };
@@ -799,7 +920,7 @@ function billMemo(u) {
     type: 'bill', unit: u, id: `bill-${u}-${B.year}-${B.month}`,
     dept: S.set.dept, tel: S.set.tel, docNo: S.set.docNo, suffix: U.suffix || '',
     day: B.day, month: B.dmonth, year: B.dyear,
-    subject: `ขออนุมัติเบิกค่าบริการการฟอกเลือดด้วยเครื่องไตเทียม  ${K.place} ประจำเดือน${TM[B.month - 1]} ${B.year}`,
+    subject: `ขออนุมัติเบิกค่าบริการการฟอกเลือดด้วยเครื่องไตเทียม ${K.place} ประจำเดือน${TM[B.month - 1]} ${B.year}`,
     to: C.to,
     paras: `ตามที่สถาบันบำราศนราดูร ได้ทำสัญญาจ้างทำของเลขที่ ${K.contractNo} ลงวันที่ ${K.contractDate} จ้างเหมาบริการฟอกเลือดด้วยเครื่องไตเทียมกับบริษัท${company} เป็นเงิน ${K.contractValue} บาท (${bahtText(cv)}) โดยได้ดำเนินการฟอกเลือดด้วยเครื่องไตเทียมให้กับผู้ป่วยไตวายเรื้อรังระยะสุดท้ายไปแล้วนั้น
 
@@ -975,6 +1096,224 @@ async function aiPolish() {
 }
 
 /* ====================================================================
+   เวร OT นอกเวลาและวันหยุดราชการ: ขออนุมัติขึ้นเวร · เบิกค่าตอบแทน
+   ==================================================================== */
+// วันหยุดราชการ (ปี พ.ศ. → 'เดือน-วัน': ชื่อ) · ปี ๒๕๗๐ เป็นค่าประมาณ รอ ครม. ประกาศ
+const HOL = {
+  2569: { '01-01': 'วันขึ้นปีใหม่', '01-02': 'วันหยุดราชการเพิ่มเป็นกรณีพิเศษ', '03-03': 'วันมาฆบูชา', '04-06': 'วันจักรี',
+    '04-13': 'วันสงกรานต์', '04-14': 'วันสงกรานต์', '04-15': 'วันสงกรานต์', '05-04': 'วันฉัตรมงคล', '05-13': 'วันพืชมงคล',
+    '05-31': 'วันวิสาขบูชา', '06-01': 'ชดเชยวันวิสาขบูชา', '06-03': 'วันเฉลิมพระชนมพรรษา สมเด็จพระราชินี', '07-28': 'วันเฉลิมพระชนมพรรษา ร.๑๐',
+    '07-29': 'วันอาสาฬหบูชา', '07-30': 'วันเข้าพรรษา', '08-12': 'วันแม่แห่งชาติ', '10-13': 'วันนวมินทรมหาราช', '10-23': 'วันปิยมหาราช',
+    '12-05': 'วันพ่อแห่งชาติ', '12-07': 'ชดเชยวันพ่อแห่งชาติ', '12-10': 'วันรัฐธรรมนูญ', '12-16': 'วันหยุดราชการเพิ่มเป็นกรณีพิเศษ', '12-31': 'วันสิ้นปี' },
+  2570: { '01-01': 'วันขึ้นปีใหม่', '02-21': 'วันมาฆบูชา', '02-22': 'ชดเชยวันมาฆบูชา', '04-06': 'วันจักรี', '04-13': 'วันสงกรานต์', '04-14': 'วันสงกรานต์',
+    '04-15': 'วันสงกรานต์', '05-04': 'วันฉัตรมงคล', '05-20': 'วันวิสาขบูชา', '06-03': 'วันเฉลิมพระชนมพรรษา สมเด็จพระราชินี', '07-18': 'วันอาสาฬหบูชา',
+    '07-19': 'วันเข้าพรรษา', '07-20': 'ชดเชยวันอาสาฬหบูชา', '07-28': 'วันเฉลิมพระชนมพรรษา ร.๑๐', '08-12': 'วันแม่แห่งชาติ', '10-13': 'วันนวมินทรมหาราช',
+    '10-23': 'วันปิยมหาราช', '10-25': 'ชดเชยวันปิยมหาราช', '12-05': 'วันพ่อแห่งชาติ', '12-06': 'ชดเชยวันพ่อแห่งชาติ', '12-10': 'วันรัฐธรรมนูญ', '12-31': 'วันสิ้นปี' }
+};
+const HOL_NOTE = { 2570: 'วันหยุดปี ๒๕๗๐ เป็นค่าประมาณ เพราะ ครม. ยังไม่ประกาศ และยังไม่มีวันพืชมงคล ตรวจอีกครั้งเมื่อมีประกาศ' };
+const FIXED_HOL = { '01-01': 'วันขึ้นปีใหม่', '04-06': 'วันจักรี', '04-13': 'วันสงกรานต์', '04-14': 'วันสงกรานต์', '04-15': 'วันสงกรานต์', '05-04': 'วันฉัตรมงคล',
+  '06-03': 'วันเฉลิมพระชนมพรรษา สมเด็จพระราชินี', '07-28': 'วันเฉลิมพระชนมพรรษา ร.๑๐', '08-12': 'วันแม่แห่งชาติ', '10-13': 'วันนวมินทรมหาราช',
+  '10-23': 'วันปิยมหาราช', '12-05': 'วันพ่อแห่งชาติ', '12-10': 'วันรัฐธรรมนูญ', '12-31': 'วันสิ้นปี' };
+const WD = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'], WDS = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+const p2 = n => String(n).padStart(2, '0');
+const _holCache = {};
+function holMap(y) {
+  if (HOL[y]) return HOL[y];
+  if (_holCache[y]) return _holCache[y];
+  // ปีที่ยังไม่มีข้อมูล: ใช้วันหยุดที่วันที่ตายตัว และหาวันชดเชยเมื่อตรงเสาร์-อาทิตย์ (วันหยุดทางพุทธศาสนาต้องเพิ่มเอง)
+  const out = Object.assign({}, FIXED_HOL), ce = y - 543;
+  Object.keys(FIXED_HOL).forEach(k => {
+    const [m, d] = k.split('-').map(Number), dt = new Date(ce, m - 1, d);
+    if (dt.getDay() === 0 || dt.getDay() === 6) {
+      const x = new Date(dt);
+      do { x.setDate(x.getDate() + 1); } while (x.getDay() === 0 || x.getDay() === 6 || out[p2(x.getMonth() + 1) + '-' + p2(x.getDate())]);
+      if (x.getFullYear() === ce) out[p2(x.getMonth() + 1) + '-' + p2(x.getDate())] = 'ชดเชย' + FIXED_HOL[k];
+    }
+  });
+  return (_holCache[y] = out);
+}
+function yearNote(y) { return HOL_NOTE[y] || (HOL[y] ? '' : `ปี ${thd(y)} ยังไม่มีรายการวันหยุดทางพุทธศาสนาและวันหยุดพิเศษ ระบบใส่ให้เฉพาะวันหยุดที่วันที่ตายตัว กรุณาแตะเพิ่มวันหยุดที่ขาด`); }
+function dayInfo(y, m, d) {
+  const dt = new Date(y - 543, m - 1, d), wd = dt.getDay(), key = p2(m) + '-' + p2(d), we = wd === 0 || wd === 6;
+  const h = holMap(y)[key], c = (S.set.ot.custom || {})[`${y}-${key}`];
+  let off = we || !!h, kind = h ? 'ho' : we ? 'we' : 'wk', name = h || '';
+  if (c) {
+    if (c.off) { off = true; if (kind === 'wk') kind = 'sp'; name = c.name || name || 'วันหยุดพิเศษ'; }
+    else { off = false; kind = 'cw'; name = 'ปรับเป็นวันทำการ'; }
+  }
+  return { d, wd, off, kind, name, custom: !!c, base: h || '' };
+}
+function monthStats(y, m) {
+  const n = new Date(y - 543, m, 0).getDate(), days = [];
+  let W = 0, H = 0;
+  for (let d = 1; d <= n; d++) { const i = dayInfo(y, m, d); days.push(i); if (i.off) H++; else W++; }
+  const pw = numOf(S.set.ot.perWork), ph = numOf(S.set.ot.perHoliday);
+  return { n, days, W, H, pw, ph, shifts: W * pw + H * ph };
+}
+const shiftM = (m, y, k) => { let mm = m + k, yy = y; while (mm < 1) { mm += 12; yy--; } while (mm > 12) { mm -= 12; yy++; } return [mm, yy]; };
+
+// สถานะหน้า OT: แต่ละฉบับเลือกเดือนเองได้ · ค่าที่กรอกเก็บแยกตามฉบับและเดือน
+function defaultOt() {
+  const [nm, ny] = shiftM(now.getMonth() + 1, beNow, 1);
+  return { doc: 'req', req: { month: nm, year: ny }, claim: { month: now.getMonth() + 1, year: beNow }, vals: {}, sel: 0 };
+}
+S.ot = lsJ('memo.ot', null) || defaultOt();
+const saveOt = () => lsSet('memo.ot', JSON.stringify(S.ot));
+const otKey = doc => `${doc}-${S.ot[doc].year}-${S.ot[doc].month}`;
+function otV(doc) {
+  const k = otKey(doc);
+  if (!S.ot.vals[k]) {
+    const st = S.ot[doc], [dm, dy] = shiftM(st.month, st.year, doc === 'req' ? -1 : 1);
+    S.ot.vals[k] = doc === 'req' ? { suffix: '', day: '', dmonth: dm, dyear: dy, shifts: '' }
+      : { suffix: '', day: '', dmonth: dm, dyear: dy, ref: '', approved: '', worked: '', amount: '' };
+  }
+  return S.ot.vals[k];
+}
+const OT_SUBJ = {
+  req: 'ขออนุมัติให้เจ้าหน้าที่ขึ้นปฏิบัติงานการพยาบาลนอกเวลาและวันหยุดราชการ',
+  claim: 'ขออนุมัติเบิกเงินค่าตอบแทนการปฏิบัติงานเวรนอกเวลา และวันหยุดราชการ'
+};
+function otNums(doc) {
+  const st = S.ot[doc], v = otV(doc), s = monthStats(st.year, st.month);
+  if (doc === 'req') return { s, T: hasNum(v.shifts) ? Math.round(numOf(v.shifts)) : s.shifts };
+  const A = hasNum(v.approved) ? Math.round(numOf(v.approved)) : s.shifts;
+  return { s, A, Wk: hasNum(v.worked) ? Math.round(numOf(v.worked)) : A };
+}
+function otMemo(doc) {
+  const st = S.ot[doc], v = otV(doc), n = otNums(doc), MN = TM[st.month - 1], fmt = x => x.toLocaleString('en-US');
+  let paras;
+  if (doc === 'req') {
+    paras = `กลุ่มการพยาบาล โดยหน่วยงานผู้ป่วยนอกหน่วยงานไตเทียม จำเป็นต้องบริหารจัดการอัตรากำลังเพื่อให้บริการดูแลรักษาพยาบาลผู้รับบริการให้มีความปลอดภัยและมีคุณภาพตามมาตรฐานวิชาชีพที่กำหนด โดยพยาบาลวิชาชีพ ขึ้นปฏิบัติงานการพยาบาลนอกเวลาและวันหยุดราชการ จำนวน ${fmt(n.T)} เวร รวมจำนวนเวรทั้งหมด ${fmt(n.T)} เวร
+
+เพื่อให้การจัดบริการทางการพยาบาลเป็นไปอย่างมีประสิทธิภาพและพร้อมให้บริการ จึงขออนุมัติให้เจ้าหน้าที่ขึ้นปฏิบัติงานในเวรนอกเวลาและวันหยุดราชการ โดยมีรายละเอียดตามเอกสารแนบ ประจำเดือน ${MN} พ.ศ. ${st.year}`;
+  } else {
+    const amt = numOf(v.amount), amtTxt = hasNum(v.amount) ? `${fmtMoney(amt)} บาท (${bahtText(amt)})` : '.......... บาท (...............................)';
+    paras = `ตามที่หนังสือที่ ${S.set.docNo}${String(v.ref || '').trim() || '      '} กลุ่มการพยาบาล โดยหน่วยไตเทียม ได้รับอนุมัติเจ้าหน้าที่ปฏิบัติงานนอกเวลา และวันหยุดราชการ ประจำเดือน ${MN} พ.ศ. ${st.year} จำนวนทั้งสิ้น ${fmt(n.A)} เวร ประกอบด้วยตำแหน่งพยาบาลวิชาชีพ จำนวนทั้งสิ้น ${fmt(n.A)} เวร
+
+บัดนี้ การปฏิบัติงานเวรดังกล่าวได้เสร็จสิ้นเรียบร้อยแล้ว จึงขออนุมัติเบิกเงินค่าตอบแทนเวรนอกเวลา และวันหยุดราชการ ประจำเดือน ${MN} พ.ศ. ${st.year} ประกอบด้วยตำแหน่งพยาบาลวิชาชีพ จำนวนทั้งสิ้น ${fmt(n.Wk)} เวร รวมเป็นเงินทั้งสิ้น ${amtTxt} ตามรายละเอียดแนบท้ายบันทึกนี้`;
+  }
+  return {
+    type: doc === 'req' ? 'otreq' : 'otclaim', unit: '', id: `ot-${doc}-${st.year}-${st.month}`,
+    dept: S.set.dept, tel: S.set.tel, docNo: S.set.docNo, suffix: v.suffix || '', day: v.day, month: v.dmonth, year: v.dyear,
+    subject: OT_SUBJ[doc], to: S.set.to, paras, closing: CLOSINGS[0],
+    signName: S.set.ot.signName || S.set.signName, signPos: S.set.ot.signPos,
+    ot: { doc, month: st.month, year: st.year, v: clone(v) }
+  };
+}
+const OT_DOC_TH = { req: 'ขออนุมัติขึ้นเวร', claim: 'เบิกค่าตอบแทน' };
+function initOt() {
+  $('#otMonth').innerHTML = TM.map((t, i) => `<option value="${i + 1}">${t}</option>`).join('');
+  $$('#otDoc button').forEach(b => b.onclick = () => { S.ot.doc = b.dataset.d; S.ot.sel = 0; saveOt(); fillOt(); renderOt(); });
+  const setMonth = (m, y) => { S.ot[S.ot.doc] = { month: m, year: y }; S.ot.sel = 0; saveOt(); fillOt(); renderOt(); };
+  $('#otMonth').addEventListener('change', () => setMonth(+$('#otMonth').value, S.ot[S.ot.doc].year));
+  $('#otYear').addEventListener('change', () => { const y = Math.round(numOf($('#otYear').value)); if (y > 2400 && y < 2700) setMonth(S.ot[S.ot.doc].month, y); else $('#otYear').value = thd(S.ot[S.ot.doc].year); });
+  $('#otPrev').onclick = () => { const st = S.ot[S.ot.doc]; setMonth(...shiftM(st.month, st.year, -1)); };
+  $('#otNext').onclick = () => { const st = S.ot[S.ot.doc]; setMonth(...shiftM(st.month, st.year, 1)); };
+  $('#otCal').addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (!b) return; S.ot.sel = +b.dataset.d === S.ot.sel ? 0 : +b.dataset.d; renderOtCal(); });
+  $('#otDayEd').addEventListener('click', e => {
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    const st = S.ot[S.ot.doc], key = `${st.year}-${p2(st.month)}-${p2(S.ot.sel)}`, C = S.set.ot.custom;
+    if (b.dataset.a === 'off') C[key] = { off: true, name: ($('#otDayName').value || '').trim() || 'วันหยุดพิเศษ' };
+    else if (b.dataset.a === 'on') C[key] = { off: false };
+    else if (b.dataset.a === 'reset') delete C[key];
+    if (b.dataset.a === 'close') S.ot.sel = 0;
+    saveSetLocal(); saveOt(); renderOt();
+  });
+  $('#otYearTbl').addEventListener('click', e => { const r = e.target.closest('tr[data-m]'); if (!r) return; setMonth(+r.dataset.m, S.ot[S.ot.doc].year); });
+  $('#otFields').addEventListener('input', e => {
+    const k = e.target.dataset.k; if (!k) return;
+    const v = otV(S.ot.doc), val = e.target.value;
+    if (k === 'rate') S.set.ot.rate = val, saveSetLocal();
+    else v[k] = ['dmonth'].includes(k) ? +val : k === 'dyear' ? (Math.round(numOf(val)) || beNow) : val;
+    saveOt(); renderOtPaper(); renderOtHints();
+  });
+  $('#otFields').addEventListener('change', e => {
+    const k = e.target.dataset.k, v = otV(S.ot.doc);
+    if (k === 'amount' && hasNum(e.target.value)) { v.amount = thd(fmtMoney(numOf(e.target.value))); e.target.value = v.amount; saveOt(); renderOtPaper(); renderOtHints(); }
+  });
+  $('#otFields').addEventListener('click', e => {
+    if (!e.target.closest('#otCalcAmt')) return;
+    const v = otV(S.ot.doc), rate = numOf(S.set.ot.rate), n = otNums('claim');
+    if (!rate) { toast('กรอกอัตราต่อเวรก่อน', true); return; }
+    v.amount = thd(fmtMoney(rate * n.Wk)); saveOt(); renderOtFields(); renderOtPaper();
+  });
+  const onS = (id, f) => $(id).addEventListener('input', () => { f($(id).value); saveSetLocal(); renderOt(); });
+  onS('#otSignName', v => { S.set.ot.signName = v.replace(/[()]/g, ''); keepRe = null; });
+  onS('#otSignPos', v => { S.set.ot.signPos = v; });
+  onS('#otPerWork', v => { S.set.ot.perWork = Math.round(numOf(v)); });
+  onS('#otPerHol', v => { S.set.ot.perHoliday = Math.round(numOf(v)); });
+  const fname = doc => { const st = S.ot[doc]; return `บันทึก${doc === 'req' ? 'ขออนุมัติขึ้นเวร' : 'เบิก'} OT ${TM[st.month - 1]} ${st.year}`; };
+  $('#otPdf').onclick = () => printMemos([otMemo(S.ot.doc)], fname(S.ot.doc), false);
+  $('#otPdfAll').onclick = () => printMemos([otMemo('req'), otMemo('claim')], 'บันทึก OT ขออนุมัติและเบิก', true);
+  $('#otSave').onclick = () => saveMemos([otMemo('req'), otMemo('claim')]);
+  $('#otToFree').onclick = () => {
+    const m = otMemo(S.ot.doc);
+    S.free = { id: '', day: m.day, month: m.month, year: m.year, suffix: m.suffix, subject: m.subject, to: m.to, paras: m.paras, closing: m.closing, signName: m.signName, signPos: m.signPos };
+    saveLocal(); fillFree(); go('ai'); toast('คัดลอกไปหน้าร่างบันทึกแล้ว แก้ถ้อยคำได้เลย');
+  };
+}
+function fillOt() {
+  const st = S.ot[S.ot.doc];
+  $$('#otDoc button').forEach(b => b.classList.toggle('on', b.dataset.d === S.ot.doc));
+  $('#otMonth').value = st.month; $('#otYear').value = thd(st.year);
+  $('#otSignName').value = S.set.ot.signName || S.set.signName; $('#otSignPos').value = S.set.ot.signPos;
+  $('#otPerWork').value = thd(S.set.ot.perWork); $('#otPerHol').value = thd(S.set.ot.perHoliday);
+  $('#otDocHint').textContent = S.ot.doc === 'req' ? 'บันทึกขออนุมัติ ลงวันที่เดือนก่อนเดือนที่ขึ้นเวร' : 'บันทึกเบิก ลงวันที่เดือนหลังเดือนที่ขึ้นเวร';
+  renderOtFields();
+}
+function renderOtFields() {
+  const doc = S.ot.doc, v = otV(doc), n = otNums(doc), mo = TM.map((t, i) => `<option value="${i + 1}"${v.dmonth === i + 1 ? ' selected' : ''}>${t}</option>`).join('');
+  const F = (k, label, ph, extra = '') => `<label class="fld"><span>${label}</span><input class="inp${extra}" data-k="${k}" value="${esc(v[k] == null ? '' : v[k])}" placeholder="${esc(ph || '')}"${['day', 'shifts', 'approved', 'worked', 'amount', 'dyear'].includes(k) ? ' inputmode="decimal"' : ''}></label>`;
+  let h = `<div class="grid3">${F('day', 'วันที่', 'เว้นได้')}<label class="fld"><span>เดือน</span><select class="inp" data-k="dmonth">${mo}</select></label><label class="fld"><span>ปี พ.ศ.</span><input class="inp" data-k="dyear" value="${esc(thd(v.dyear))}" inputmode="numeric"></label></div>
+    <div style="margin-top:10px">${F('suffix', 'เลขที่หนังสือ <em>(เว้นว่างได้)</em>', 'ต่อท้าย ' + S.set.docNo)}</div>`;
+  if (doc === 'req') {
+    h += `<div style="margin-top:10px">${F('shifts', 'จำนวนเวรที่ขออนุมัติ <em>(ว่างไว้ = ใช้ค่าที่ระบบนับ)</em>', thd(n.s.shifts) + ' เวร (ระบบนับ)', ' y')}</div>`;
+  } else {
+    h += `<div style="margin-top:10px">${F('ref', 'เลขที่หนังสือขออนุมัติที่อ้างถึง <em>(ต่อจาก ' + esc(S.set.docNo) + ')</em>', 'เว้นว่างได้')}</div>
+      <div class="grid2" style="margin-top:10px">${F('approved', 'จำนวนเวรที่ได้รับอนุมัติ', thd(n.s.shifts) + ' (ระบบนับ)', ' y')}${F('worked', 'จำนวนเวรที่ปฏิบัติจริง', thd(n.A) + ' (เท่ากับที่อนุมัติ)', ' y')}</div>
+      <div style="margin-top:10px">${F('amount', 'รวมเป็นเงิน <em>(บาท · ว่างไว้ = เว้นจุดให้เขียนเอง)</em>', 'เช่น ๒๗,๓๐๐', ' y')}</div>
+      <p class="hint" id="otAmtText"></p>
+      <div class="row" style="margin-top:6px"><label class="fld" style="flex:1"><span>อัตราต่อเวร <em>(ช่วยคำนวณ ถ้าต้องการ)</em></span><input class="inp" data-k="rate" value="${esc(S.set.ot.rate || '')}" inputmode="decimal" placeholder="เช่น ๖๕๐"></label><button class="btn ghost sm" id="otCalcAmt" style="align-self:flex-end;margin-bottom:4px">คำนวณยอดเงิน</button></div>`;
+  }
+  $('#otFields').innerHTML = h; $('#otFieldsT').textContent = 'ข้อมูลในบันทึก' + OT_DOC_TH[doc];
+  renderOtHints();
+}
+function renderOtHints() { const a = $('#otAmtText'); if (a) { const v = otV('claim'); a.textContent = hasNum(v.amount) ? '(' + bahtText(numOf(v.amount)) + ')' : ''; } }
+function renderOtCal() {
+  const st = S.ot[S.ot.doc], s = monthStats(st.year, st.month), first = new Date(st.year - 543, st.month - 1, 1).getDay();
+  let h = WDS.map((w, i) => `<div class="h${i === 0 || i === 6 ? ' we' : ''}">${w}</div>`).join('') + '<div></div>'.repeat(first);
+  s.days.forEach(i => { h += `<button data-d="${i.d}" class="${i.kind}${i.custom ? ' cu' : ''}${S.ot.sel === i.d ? ' sel' : ''}" title="${esc(i.name || (i.off ? 'วันหยุด' : 'วันทำการ'))}"><b>${thd(i.d)}</b><small>${esc(i.name)}</small></button>`; });
+  $('#otCal').innerHTML = h;
+  $('#otCalT').textContent = `${TM[st.month - 1]} ${thd(st.year)}`;
+  $('#otYearNote').textContent = yearNote(st.year);
+  // แผงแก้วันที่เลือก
+  const ed = $('#otDayEd');
+  if (!S.ot.sel || S.ot.sel > s.n) { ed.innerHTML = ''; }
+  else {
+    const i = s.days[S.ot.sel - 1], we = i.wd === 0 || i.wd === 6;
+    ed.innerHTML = `<div class="dayed"><b>วัน${WD[i.wd]}ที่ ${thd(i.d)} ${TM[st.month - 1]} ${thd(st.year)}</b> · <span class="muted">${i.off ? 'วันหยุด' : 'วันทำการ'}${i.name ? ' (' + esc(i.name) + ')' : ''}</span>
+      ${i.off ? '' : `<label class="fld" style="margin-top:8px"><span>ชื่อวันหยุด</span><input class="inp" id="otDayName" placeholder="เช่น วันหยุดราชการเพิ่มเป็นกรณีพิเศษ"></label>`}
+      <div class="row">${i.off ? '<button class="btn ghost sm" data-a="on">ตั้งเป็นวันทำการ</button>' : '<button class="btn gold sm" data-a="off">ตั้งเป็นวันหยุด</button>'}${i.custom ? '<button class="btn ghost sm" data-a="reset">คืนค่าเดิม</button>' : ''}<span class="sp"></span><button class="btn ghost sm" data-a="close">ปิด</button></div>
+      ${we && !i.off ? '' : ''}</div>`;
+  }
+  $('#otSum').innerHTML = `<div class="stat"><b>${thd(s.W)} วัน</b><span>วันทำการ × ${thd(s.pw)} = ${thd(s.W * s.pw)} เวร</span></div>
+    <div class="stat"><b>${thd(s.H)} วัน</b><span>วันหยุด × ${thd(s.ph)} = ${thd(s.H * s.ph)} เวร</span></div>
+    <div class="stat all"><b>${thd(s.shifts)} เวร</b><span>รวมทั้งเดือน</span></div>`;
+}
+function renderOtYear() {
+  const st = S.ot[S.ot.doc]; let tW = 0, tH = 0, tS = 0;
+  const rows = TM.map((t, i) => { const s = monthStats(st.year, i + 1); tW += s.W; tH += s.H; tS += s.shifts;
+    return `<tr data-m="${i + 1}"${st.month === i + 1 ? ' class="on"' : ''}><td>${t}</td><td>${thd(s.W)}</td><td>${thd(s.H)}</td><td>${thd(s.shifts)}</td></tr>`; }).join('');
+  $('#otYearTbl').innerHTML = `<thead><tr><th>เดือน</th><th>วันทำการ</th><th>วันหยุด</th><th>เวร OT</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>รวมทั้งปี</td><td>${thd(tW)}</td><td>${thd(tH)}</td><td>${thd(tS)}</td></tr></tfoot>`;
+  $('#otYT').textContent = 'ปี ' + thd(st.year);
+}
+function renderOtPaper() {
+  $('#otPrevT').textContent = 'ตัวอย่าง · ' + OT_DOC_TH[S.ot.doc];
+  paintPaper($('#oFit'), [otMemo(S.ot.doc)]);
+}
+function renderOt() { renderOtCal(); renderOtYear(); renderOtFields(); renderOtPaper(); }
+
+/* ====================================================================
    บันทึกลงชีต / ประวัติ
    ==================================================================== */
 function packMemo(m) {
@@ -999,7 +1338,7 @@ function initHist() {
     const b = ev.target.closest('button[data-a]'); if (!b) return;
     const rec = S.memos.find(x => x.id === b.dataset.id); if (!rec) return;
     const m = rec.data || {};
-    if (b.dataset.a === 'pdf') return printMemos([m], (m.type === 'bill' ? 'บันทึกเบิกค่าฟอกเลือด ' : 'บันทึกข้อความ ') + (m.subject || '').slice(0, 60), m.type === 'bill');
+    if (b.dataset.a === 'pdf') return printMemos([m], (m.type === 'bill' ? 'บันทึกเบิกค่าฟอกเลือด ' : /^ot/.test(m.type || '') ? 'บันทึก OT ' : 'บันทึกข้อความ ') + (m.subject || '').slice(0, 60), m.type === 'bill');
     if (b.dataset.a === 'open' || b.dataset.a === 'copy') return openMemo(m, b.dataset.a === 'copy');
     if (b.dataset.a === 'del') {
       if (!confirm('ลบบันทึกเรื่อง\n"' + (m.subject || '') + '"\nออกจากชีต? ลบแล้วกู้คืนไม่ได้')) return;
@@ -1009,6 +1348,10 @@ function initHist() {
   });
 }
 function openMemo(m, asCopy) {
+  if (/^ot/.test(m.type || '') && m.ot && !asCopy) {
+    const o = m.ot; S.ot.doc = o.doc; S.ot[o.doc] = { month: +o.month, year: +o.year }; S.ot.vals[otKey(o.doc)] = Object.assign({}, o.v || {}); S.ot.sel = 0;
+    saveOt(); go('ot'); toast('เปิดบันทึก OT เดิมมาแก้ไขแล้ว'); return;
+  }
   if (m.type === 'bill' && !asCopy) {
     const b = m.bill || {};
     S.bill.unit = m.unit || '5/1'; S.bill.month = +b.month || S.bill.month; S.bill.year = +b.year || S.bill.year;
@@ -1024,10 +1367,10 @@ function openMemo(m, asCopy) {
 function fmtStamp(s) { const d = new Date(s); if (isNaN(d)) return ''; return thd(`${d.getDate()} ${TMS[d.getMonth()]} ${d.getFullYear() + 543} · ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} น.`); }
 function renderHist() {
   const q = S.hQ.toLowerCase(), qa = ard(q);
-  const list = S.memos.filter(r => (!S.hType || r.type === S.hType) && (!q || ard([r.subject, r.docNo, r.docDate, r.to].join(' ')).toLowerCase().includes(qa)))
+  const list = S.memos.filter(r => (!S.hType || (S.hType === 'ot' ? /^ot/.test(r.type || '') : r.type === S.hType)) && (!q || ard([r.subject, r.docNo, r.docDate, r.to].join(' ')).toLowerCase().includes(qa)))
     .sort((a, b) => String(b.updated || '').localeCompare(String(a.updated || '')));
   $('#hList').innerHTML = list.length ? list.map(r => `<div class="card hcard">
-    <div class="row"><span class="pill ${r.type === 'bill' ? 'gold' : ''}">${r.type === 'bill' ? 'เบิกค่าฟอกเลือด ' + unitTH(r.unit) : 'บันทึกทั่วไป'}</span><span class="sp"></span><span class="m">${esc(fmtStamp(r.updated))}</span></div>
+    <div class="row"><span class="pill ${r.type === 'bill' ? 'gold' : /^ot/.test(r.type || '') ? 'red' : ''}">${r.type === 'bill' ? 'เบิกค่าฟอกเลือด ' + unitTH(r.unit) : r.type === 'otreq' ? 'ขออนุมัติขึ้นเวร OT' : r.type === 'otclaim' ? 'เบิกค่าตอบแทน OT' : 'บันทึกทั่วไป'}</span><span class="sp"></span><span class="m">${esc(fmtStamp(r.updated))}</span></div>
     <div class="s">${esc(thd(r.subject || '(ไม่มีชื่อเรื่อง)'))}</div>
     <div class="m">ที่ ${esc(thd(r.docNo || ''))} · ${esc(thd(r.docDate || ''))}</div>
     <div class="row"><button class="btn pri sm" data-a="open" data-id="${esc(r.id)}">เปิดแก้ไข</button><button class="btn gold sm" data-a="pdf" data-id="${esc(r.id)}">PDF</button><button class="btn ghost sm" data-a="copy" data-id="${esc(r.id)}">ทำสำเนา</button><span class="sp"></span><button class="btn red sm" data-a="del" data-id="${esc(r.id)}" aria-label="ลบ">ลบ</button></div>
@@ -1063,6 +1406,7 @@ function initSettings() {
    ==================================================================== */
 const TITLES = {
   bill: ['เบิกค่าฟอกเลือด ๕/๑ · ๕/๒', 'บันทึกข้อความถึงงานพัสดุ ประจำเดือน'],
+  ot: ['เวร OT นอกเวลา · วันหยุด', 'นับวันทำการและวันหยุดราชการ คำนวณเวร แล้วสร้างบันทึกขออนุมัติและเบิก'],
   ai: ['ร่างบันทึกข้อความด้วย AI', 'ให้ AI ช่วยคิดชื่อเรื่องและเนื้อความ แล้วตรวจแก้ก่อนสร้าง PDF'],
   hist: ['บันทึกที่เคยทำ', 'เปิดแก้ไข สร้าง PDF ซ้ำ หรือทำสำเนาเป็นฉบับใหม่'],
   set: ['ตั้งค่า', 'ข้อมูลหัวบันทึก ผู้ลงนาม และรูปแบบหน้ากระดาษ']
@@ -1073,10 +1417,10 @@ function go(v) {
   $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   $('#pageTitle').innerHTML = `${esc(TITLES[v][0])}<small>${esc(TITLES[v][1])}</small>`;
   document.body.classList.remove('nav-open');
-  if (v === 'bill') renderBill(); else if (v === 'ai') renderFree(); else if (v === 'hist') renderHist();
+  if (v === 'bill') renderBill(); else if (v === 'ot') { fillOt(); renderOt(); } else if (v === 'ai') renderFree(); else if (v === 'hist') renderHist();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-function renderAll() { renderBill(); renderFree(); renderHist(); }
+function renderAll() { renderBill(); fillOt(); renderOt(); renderFree(); renderHist(); }
 function initNav() {
   $$('#nav button').forEach(b => b.onclick = () => go(b.dataset.v));
   $('#menuBtn').onclick = () => document.body.classList.toggle('nav-open');
@@ -1087,12 +1431,12 @@ function initNav() {
   addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('nav-open'); });
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(refit, 120); });
 }
-function refit() { fitHost($('#bFit')); fitHost($('#fFit')); }
+function refit() { fitHost($('#bFit')); fitHost($('#oFit')); fitHost($('#fFit')); }
 
 /* ---------- เริ่มทำงาน ---------- */
-initNav(); initBill(); initFree(); initHist(); initSettings();
+initNav(); initBill(); initOt(); initFree(); initHist(); initSettings();
 fillBill(); fillFree(); fillSettings(); setFreeState('saved');
-go(['bill', 'ai', 'hist', 'set'].includes(lsGet('memo.view')) ? lsGet('memo.view') : 'bill');
+go(['bill', 'ot', 'ai', 'hist', 'set'].includes(lsGet('memo.view')) ? lsGet('memo.view') : 'bill');
 loadAll(false);
 </script>
 </body>
